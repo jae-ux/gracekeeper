@@ -57,7 +57,9 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 
 ## Support my work
 
-Gracekeeper is free. If you want to tip me for my projects: [ko-fi.com/jaemadeit](https://ko-fi.com/jaemadeit)
+Gracekeeper is free. If you want to tip me for my projects:
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/jaemadeit)
 
 ## Found a bug?
 
