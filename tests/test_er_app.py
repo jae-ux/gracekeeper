@@ -185,9 +185,11 @@ def test_gear_catalog_has_every_tab_and_boss_warnings():
 def test_extra_item_groups():
     import er_unlock
     cat = {x['name']: x['cat'] for x in er_unlock.catalog()}
-    assert cat['Black Knife Tiche'] == 'Spirit Ashes' and cat['Golden Seed'] == 'Upgrades'
-    assert cat['Blood Grease'] == 'Consumables' and cat['Mushroom'] == 'Materials'
+    assert cat['Black Knife Tiche'] == 'Spirit Ashes' and cat['Golden Seed'] == 'Flasks'
+    assert cat['Blood Grease'] == 'Buffs' and cat['Mushroom'] == 'Materials'
     assert cat['Faith-knot Crystal Tear'] == 'Crystal Tears' and 'Fire Pot' not in cat
+    assert cat['Flask of Wondrous Physick'] == 'Flasks' and cat['Sacred Tear'] == 'Flasks'
+    assert {cat[n] for n in ('Boiled Crab', 'Exalted Flesh', 'Spellproof Dried Liver', 'Uplifting Aromatic', 'Rune Arc')} == {'Buffs'}
 
 
 def test_saves_library_only_accepts_real_save_ids(tmp_path, monkeypatch):

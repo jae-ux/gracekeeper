@@ -21,7 +21,8 @@ GOODS = re.compile(r'(Somber )?(Ancient Dragon )?Smithing Stone( \[\d\])?|Somber
 
 SPELL = re.compile(r'\[(Sorcery|Incantation)\] (.+)')
 INFO = Path(__file__).with_name('er_info.json')
-STACK = {'Upgrades': 99, 'Materials': 99, 'Consumables': 20}
+STACK = {'Upgrades': 99, 'Materials': 99, 'Consumables': 20, 'Buffs': 20, 'Flasks': 99}
+PHYSICK = 251                                       # the filled Flask of Wondrous Physick
 
 
 def catalog():
@@ -47,12 +48,18 @@ def catalog():
         if spell and 4000 <= int(i) < 8000:
             put('g', i, spell[2].replace('O- Flame!', 'O, Flame!'),
                 'Sorceries' if spell[1] == 'Sorcery' else 'Incantations', n)
-        elif GOODS.fullmatch(n) or n in ('Golden Seed', 'Sacred Tear', 'Stonesword Key'):
+        elif int(i) == PHYSICK or n in ('Golden Seed', 'Sacred Tear'):
+            put('g', i, n, 'Flasks')
+        elif n == 'Rune Arc':
+            put('g', i, n, 'Buffs')
+        elif GOODS.fullmatch(n) or n == 'Stonesword Key':
             put('g', i, n, 'Upgrades')
         elif 200000 <= int(i) < 300000 and '+' not in n:
             put('g', i, n, 'Spirit Ashes')
         elif 11000 <= int(i) < 11200 and n not in [x['name'] for x in out]:
             put('g', i, n, 'Crystal Tears')
+        elif (820 <= int(i) < 1000 or 1100 <= int(i) < 1700 or 3300 <= int(i) < 3700) and not n.endswith(' Pot'):
+            put('g', i, n, 'Buffs')             # greases, meats, livers, boluses, aromatics
         elif (300 <= int(i) < 1000 or 1100 <= int(i) < 2000 or 3300 <= int(i) < 3700) and not n.endswith(' Pot'):
             put('g', i, n, 'Consumables')       # not pots: each needs an empty pot to live in
         elif 15000 <= int(i) < 22000:
@@ -155,7 +162,7 @@ def add_items(data, name, add):
             if kind == 'w':
                 data = _remember(data, name, ident)
         else:
-            cap = STACK.get(allowed[kind, ident], 1)                  # one of each talisman, spell, ash and tear
+            cap = 1 if ident == PHYSICK else STACK.get(allowed[kind, ident], 1)   # one of each talisman, spell, ash, tear
             data = _hold(data, name, HANDLE[kind] | ident, min(count, cap), cap)
     _who(data, name)                                   # the save must still read back as this character
     return data

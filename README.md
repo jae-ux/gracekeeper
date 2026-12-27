@@ -10,7 +10,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 - See your level, stats, runes, inventory, graces and bosses beaten
 - Keep named backups, copy them to your Desktop or put one back
-- Add weapons, armor, talismans, spells, spirit ashes, materials and more
+- Add weapons, armor, talismans, spells, spirit ashes, buffs, flask upgrades, materials and more
 - Set your runes and stats
 - Reveal the map and unlock open-world graces
 - Check what you still need for locked areas and quests
