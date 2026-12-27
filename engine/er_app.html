@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Erdtree Garage</title><style>
+<title>Gracekeeper</title><style>
 :root{--bg:#0d0d0b;--panel:#161512;--line:#35301f;--gold:#d8b65c;--text:#ece6d4;--dim:#98927f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
 h1,h2{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:400;color:var(--gold);letter-spacing:.04em;margin:0}
@@ -27,7 +27,7 @@ label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{padding:5px 12px}.entry{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.entry details{flex:1}.entry summary{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px}.entry button{padding:5px 10px;font-size:13px}.waiting{position:sticky;top:0;z-index:1}.waiting .need{max-height:60px;overflow:auto}
 progress{display:block;width:100%;height:10px;accent-color:var(--gold);margin:8px 0}
 </style></head><body>
-<header><h1>Erdtree Garage</h1><span id="status" role="status">Not connected</span></header>
+<header><h1>Gracekeeper</h1><span id="status" role="status">Not connected</span></header>
 <main><nav id="nav" aria-label="Sections"></nav><section id="view"></section></main>
 <footer><span>Offline saves only. A modified version of Save Garage, not the official one. <br>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</span>
 <button onclick="const b=this;b.textContent='Checking...';fetch('/update',{method:'POST',headers:{'X-Token':token}}).then(r=>r.json()).then(j=>b.textContent=j.message).catch(()=>b.textContent='Could not check for updates.')">Check for updates</button>
@@ -39,7 +39,8 @@ const post=(path,body)=>fetch(path,{method:'POST',headers:{'X-Token':token},body
 const soon=()=>el('span',{className:'soon',textContent:'Not working yet'});
 const off=text=>el('button',{disabled:true,textContent:text});
 const field=name=>el('label',{className:'row'},name,el('input',{disabled:true,placeholder:'?'}));
-let guide=null;const open=new Set();
+let guide=null,saved=null;const open=new Set();
+const loadSaves=()=>fetch('/saves',{headers:{'X-Token':token}}).then(r=>r.json()).then(x=>{saved=x;draw()});
 const loadGuide=()=>fetch('/guide',{headers:{'X-Token':token}}).then(r=>r.json()).then(g=>{guide=g;draw()});
 const has=id=>guide.done.includes(id);
 const missing=needs=>needs.filter(n=>!has(n)).map(n=>guide.flags[n]);
@@ -179,12 +180,18 @@ const pages={
     el('button',{textContent:'Copy',onclick:e=>navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copied')})));}
   if(state.log.length)out.push(el('div',{className:'card'},el('pre',{textContent:state.log.join('\n')})));
   return out},
- Backups(){
-  const busy=state.status==='running',go=path=>{tab='Connect';post(path).then(draw)};
-  return[el('h2',{textContent:'Backups'}),el('p',{textContent:'Every save you download is kept on this computer, untouched. Back up before you edit or before a big fight.'}),
-   el('p',{},el('button',{className:'gold',disabled:busy,textContent:'Back up now',onclick:()=>go('/start')})),
-   el('p',{},el('button',{disabled:busy,textContent:'Restore a backup',onclick:()=>go('/restore')})),
-   line('need','Restoring replaces what is on your PS5, so back up first if you want to keep your current progress.')]},
+ Saves(){
+  if(saved===null){loadSaves();return[el('h2',{textContent:'Saves'}),line('need','Loading...')]}
+  const busy=state.status==='running',api=(path,body)=>fetch(path,{method:'POST',headers:{'X-Token':token},body:JSON.stringify(body)});
+  const card=s=>{
+   const name=el('input',{value:s.name,placeholder:'Name this save',maxLength:60,className:'search',onchange:()=>api('/saves/name',{id:s.id,name:name.value}).then(r=>r.json()).then(x=>saved=x)});
+   return el('div',{className:'card'},name,line('need',s.what),
+    el('button',{className:'gold',disabled:busy,textContent:'Put back on PS5',onclick:()=>{tab='Connect';api('/restore',{id:s.id}).then(poll).then(draw)}}),' ',
+    el('button',{textContent:'Copy to Desktop',onclick:e=>api('/saves/export',{id:s.id}).then(r=>r.ok?r.json():Promise.reject()).then(j=>e.target.textContent='On your Desktop: '+j.file).catch(()=>e.target.textContent='Could not copy it')}))};
+  return[el('h2',{textContent:'Saves'}),el('p',{textContent:'Every save you download is kept on this computer, untouched. Name the good ones.'}),
+   el('button',{className:'gold',disabled:busy,textContent:'Back up what is on my PS5 now',onclick:()=>{tab='Connect';post('/start').then(draw)}}),
+   line('need','Putting one back replaces what is on your PS5, so back up first if you want to keep your current progress.'),
+   ...(saved.length?saved.map(card):[line('need','Nothing saved yet.')])]},
  Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v}),c=>el('button',{textContent:'Max runes',onclick:()=>{draft.runes=999999999;draw()}})),
  Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
  Map(){
@@ -200,8 +207,8 @@ function draw(){
 }
 const nav=document.getElementById('nav'),view=document.getElementById('view'),status_=document.getElementById('status');
 async function poll(){
- try{const r=await fetch('/state',{headers:{'X-Token':token}});if(!r.ok)throw 0;const t=await r.text();if(t!==last){last=t;const was=state&&state.status;state=JSON.parse(t);draw();if(state.status==='done'&&was!=='done')loadGuide()}}
- catch{last='';status_.textContent='App closed. Open Erdtree Garage again.'}
+ try{const r=await fetch('/state',{headers:{'X-Token':token}});if(!r.ok)throw 0;const t=await r.text();if(t!==last){last=t;const was=state&&state.status;state=JSON.parse(t);draw();if(state.status==='done'&&was!=='done'){saved=null;loadGuide()}}}
+ catch{last='';status_.textContent='App closed. Open Gracekeeper again.'}
 }
 draw();loadGuide();poll();setInterval(poll,1000);
 </script></body></html>

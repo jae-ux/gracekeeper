@@ -188,3 +188,15 @@ def test_extra_item_groups():
     assert cat['Black Knife Tiche'] == 'Spirit Ashes' and cat['Golden Seed'] == 'Upgrades'
     assert cat['Blood Grease'] == 'Consumables' and cat['Mushroom'] == 'Materials'
     assert cat['Faith-knot Crystal Tear'] == 'Crystal Tears' and 'Fire Pot' not in cat
+
+
+def test_saves_library_only_accepts_real_save_ids(tmp_path, monkeypatch):
+    import er_library
+    monkeypatch.setenv('SAVEGARAGE_DATA', str(tmp_path))
+    assert er_library.saves() == []
+    assert not er_library.rename('../x', 'a') and er_library.export('../x', tmp_path) is None
+    (tmp_path / 'consoles/c/er/20260101-000000/unlocked/s').mkdir(parents=True)
+    (tmp_path / 'consoles/c/er/20260101-000000/unlocked/s/memory.dat').write_bytes(b'x')
+    assert er_library.rename('20260101-000000', ' Before Margit ')
+    assert er_library._names()['20260101-000000'] == 'Before Margit'
+    assert er_library.export('20260101-000000', tmp_path) == 'elden-save-20260101-000000.zip'

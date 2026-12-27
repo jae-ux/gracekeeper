@@ -35,6 +35,7 @@ if __name__ == '__main__' and HERE != UPDATE and _version(UPDATE) > _version(HER
             del sys.modules[name]
 
 import er_guide
+import er_library
 import er_pull
 import er_send
 import er_unlock
@@ -143,6 +144,8 @@ def make_server(session, token, port=0):
                 return self.reply(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
             if self.path == '/state' and self.allowed():
                 return self.reply(200, session.snapshot())
+            if self.path == '/saves' and self.allowed():
+                return self.reply(200, er_library.saves())
             if self.path == '/catalog' and self.allowed():
                 return self.reply(200, er_unlock.catalog())
             if self.path == '/guide' and self.allowed():
@@ -165,7 +168,16 @@ def make_server(session, token, port=0):
                     return self.reply(400, {})
                 return self.reply(200 if session.start(lambda ui: er_send.run(ui, edits)) else 409, {})
             if self.path == '/restore':
-                return self.reply(200 if session.start(lambda ui: er_send.run(ui, restore=True)) else 409, {})
+                which = body.get('id')
+                return self.reply(200 if session.start(lambda ui: er_send.run(ui, restore=True, which=which)) else 409, {})
+            if self.path == '/saves/name':
+                return self.reply(200 if er_library.rename(body.get('id'), body.get('name')) else 400, er_library.saves())
+            if self.path == '/saves/export':
+                try:
+                    out = er_library.export(body.get('id'))
+                    return self.reply(200 if out else 404, {'file': out})
+                except OSError:
+                    return self.reply(500, {})
             if self.path == '/update':
                 if session.snapshot()['status'] == 'running':
                     return self.reply(200, {'message': 'Wait for the current job to finish first.'})
@@ -187,7 +199,7 @@ def make_server(session, token, port=0):
 
 def show_window(webview, url):
     """The app's own window. Returns when it is closed."""
-    webview.create_window('Erdtree Garage', url, width=1040, height=720, min_size=(760, 560), text_select=True)
+    webview.create_window('Gracekeeper', url, width=1040, height=720, min_size=(760, 560), text_select=True)
     webview.start(gui='edgechromium' if sys.platform == 'win32' else None)
 
 
@@ -215,7 +227,7 @@ def main():
             serving.join()                      # ends when the computer shuts down or the process is ended
         stop_worker()
         os._exit(0)                             # the pull's thread may still be waiting on an answer
-    print('Erdtree Garage is at: ' + url, flush=True)
+    print('Gracekeeper is at: ' + url, flush=True)
     if '--no-browser' not in sys.argv:
         webbrowser.open(url)
     try:

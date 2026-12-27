@@ -139,7 +139,7 @@ def upload(app, ui, sess, owner, title, entry, name):
                          % json.dumps(job.get('error')))
 
 
-def run(ui, edits=None, restore=False):
+def run(ui, edits=None, restore=False, which=None):
     """edits: None to send the save back as it was downloaded, else {'name', 'runes', 'stats'} for er_read.edit.
     restore: ask which backup, and send that one as it was downloaded."""
     import app
@@ -164,10 +164,15 @@ def run(ui, edits=None, restore=False):
         saved = dict(backups(app.console_dir()))
         if not saved:
             raise SystemExit('No backups yet. Press Back up now first.')
-        pick = ui.ask('Which backup do you want back on your PS5?', [*saved, STOP])
-        if pick == STOP:
-            raise SystemExit('Cancelled. Nothing was sent.')
-        chosen = saved[pick]
+        if which:                                       # picked in the Saves section
+            chosen = next((folder for folder in saved.values() if folder.name == which), None)
+            if not chosen:
+                raise SystemExit('That save belongs to a different PS5. Nothing was sent.')
+        else:
+            pick = ui.ask('Which backup do you want back on your PS5?', [*saved, STOP])
+            if pick == STOP:
+                raise SystemExit('Cancelled. Nothing was sent.')
+            chosen = saved[pick]
     sess = working_copy(chosen) if chosen else newest_session(app.console_dir())
     sent = False
     try:

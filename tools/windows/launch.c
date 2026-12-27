@@ -1,4 +1,4 @@
-/* Erdtree Garage.exe: starts the bundled Python on engine\er_app.py in its own window, with no console. GPL-3.0. */
+/* Gracekeeper.exe: starts the bundled Python on engine\er_app.py in its own window, with no console. GPL-3.0. */
 #include <windows.h>
 #include <wchar.h>
 
@@ -29,8 +29,8 @@ int WINAPI wWinMain(HINSTANCE i, HINSTANCE p, PWSTR args, int show) {
         GetExitCodeProcess(pi.hProcess, &code);
     }
     if (code) {
-        swprintf(msg, 2 * MAX_PATH, L"Erdtree Garage could not start. Unzip the whole folder first. If it still fails, send this file:\n%ls", logfile);
-        MessageBoxW(NULL, msg, L"Erdtree Garage", MB_ICONERROR);
+        swprintf(msg, 2 * MAX_PATH, L"Gracekeeper could not start. Unzip the whole folder first. If it still fails, send this file:\n%ls", logfile);
+        MessageBoxW(NULL, msg, L"Gracekeeper", MB_ICONERROR);
     }
     return (int)code;
 }
