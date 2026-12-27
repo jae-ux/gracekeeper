@@ -58,5 +58,5 @@ def update(here=None, base=BASE, get=fetch):
             os.replace(here / (name + '.new'), here / name)
         (here / 'er_version.json').write_text(json.dumps({'version': version}), 'utf-8')
     except OSError:
-        return 'Could not save the update on this Mac. Nothing changed.'
+        return 'Could not save the update on this computer. Nothing changed.'
     return 'Updated. Quit the app and open it again.'

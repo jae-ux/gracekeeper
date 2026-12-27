@@ -188,7 +188,7 @@ def make_server(session, token, port=0):
 def show_window(webview, url):
     """The app's own window. Returns when it is closed."""
     webview.create_window('Erdtree Garage', url, width=1040, height=720, min_size=(760, 560), text_select=True)
-    webview.start()
+    webview.start(gui='edgechromium' if sys.platform == 'win32' else None)
 
 
 def stop_worker():
@@ -205,8 +205,14 @@ def main():
     url = 'http://127.0.0.1:%d/#%s' % (server.server_port, token)
     if '--window' in sys.argv:
         import webview
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        show_window(webview, url)
+        serving = threading.Thread(target=server.serve_forever, daemon=True)
+        serving.start()
+        try:
+            show_window(webview, url)
+        except Exception as e:                  # Windows without the WebView2 runtime: use the web browser
+            print('no app window: %r' % e, flush=True)
+            webbrowser.open(url)
+            serving.join()                      # ends when the computer shuts down or the process is ended
         stop_worker()
         os._exit(0)                             # the pull's thread may still be waiting on an answer
     print('Erdtree Garage is at: ' + url, flush=True)

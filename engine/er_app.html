@@ -181,7 +181,7 @@ const pages={
   return out},
  Backups(){
   const busy=state.status==='running',go=path=>{tab='Connect';post(path).then(draw)};
-  return[el('h2',{textContent:'Backups'}),el('p',{textContent:'Every save you download is kept on this Mac, untouched. Back up before you edit or before a big fight.'}),
+  return[el('h2',{textContent:'Backups'}),el('p',{textContent:'Every save you download is kept on this computer, untouched. Back up before you edit or before a big fight.'}),
    el('p',{},el('button',{className:'gold',disabled:busy,textContent:'Back up now',onclick:()=>go('/start')})),
    el('p',{},el('button',{disabled:busy,textContent:'Restore a backup',onclick:()=>go('/restore')})),
    line('need','Restoring replaces what is on your PS5, so back up first if you want to keep your current progress.')]},

@@ -135,7 +135,7 @@ def upload(app, ui, sess, owner, title, entry, name):
             break
         time.sleep(1)
     if job['status'] != 'done':
-        raise SystemExit('Send failed: %s\n\nYour original files are still on this Mac. Send them again from here.'
+        raise SystemExit('Send failed: %s\n\nYour original files are still on this computer. Send them again from here.'
                          % json.dumps(job.get('error')))
 
 
