@@ -37,6 +37,7 @@ if __name__ == '__main__' and HERE != UPDATE and _version(UPDATE) > _version(HER
 import er_guide
 import er_pull
 import er_send
+import er_unlock
 import er_update
 
 PAGE = Path(__file__).with_name('er_app.html')
@@ -112,7 +113,8 @@ def copy_save(desktop=None):
 
 def valid_edits(edits):
     """An edit request is only ever these three fields, checked again by er_read.edit before anything is written."""
-    return (isinstance(edits, dict) and set(edits) <= {'name', 'runes', 'stats'} and isinstance(edits.get('name'), str)
+    return (isinstance(edits, dict) and set(edits) <= {'name', 'runes', 'stats', 'map', 'add'}
+            and isinstance(edits.get('map', False), bool) and isinstance(edits.get('add', []), list) and len(edits.get('add', [])) <= 40 and isinstance(edits.get('name'), str)
             and isinstance(edits.get('stats', {}), (dict, type(None))))
 
 
@@ -141,6 +143,8 @@ def make_server(session, token, port=0):
                 return self.reply(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
             if self.path == '/state' and self.allowed():
                 return self.reply(200, session.snapshot())
+            if self.path == '/catalog' and self.allowed():
+                return self.reply(200, er_unlock.catalog())
             if self.path == '/guide' and self.allowed():
                 return self.reply(200, er_guide.guide())
             self.reply(403, {})
@@ -150,7 +154,7 @@ def make_server(session, token, port=0):
                 return self.reply(403, {})
             try:
                 size = int(self.headers.get('Content-Length') or 0)
-                body = json.loads(self.rfile.read(min(size, 4096)) or b'{}')
+                body = json.loads(self.rfile.read(min(size, 16384)) or b'{}')
             except ValueError:
                 return self.reply(400, {})
             if self.path == '/start':

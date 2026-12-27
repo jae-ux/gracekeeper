@@ -23,6 +23,7 @@ label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}.row input{width:110px}
 @media(max-width:640px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border:0}}
 .pic{width:48px;height:48px;object-fit:contain;flex:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{display:flex;align-items:center;gap:8px}
+.search{width:100%;margin-bottom:10px}.item button{margin-left:auto}.item input{width:70px}
 </style></head><body>
 <header><h1>Erdtree Garage</h1><span id="status" role="status">Not connected</span></header>
 <main><nav id="nav" aria-label="Sections"></nav><section id="view"></section></main>
@@ -53,15 +54,28 @@ const fromSave=()=>{const c=guide.save;
  if(guide.saveProblem)return line('warn','Could not read your save: '+guide.saveProblem);
  if(!c)return line('need','No save read yet. Get it on the Connect tab.');
  return fold('save','From your save: '+c.name+', level '+c.level,line('need','Boss wins and items tick themselves. Quest steps are still by hand.'),line('need','Sites of grace found: '+(c.graces.join(', ')||'none yet')))};
-const draft={runes:null,stats:{}};
+const draft={runes:null,stats:{},map:false,add:[]};
 const num=(label,current,min,max,keep)=>el('label',{className:'row'},label,el('input',{type:'number',min,max,value:keep.get()??current,oninput:e=>keep.set(e.target.value===''?null:Number(e.target.value))}));
-const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null);
+const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null)||draft.map||draft.add.length>0;
+// every change made on any tab goes in one send, because each send starts from the last download
+function sendAll(){const c=guide&&guide.save;if(!c||!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));
+ send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats,map:draft.map,add:draft.add.map(({kind,id,count})=>({kind,id,count}))})}
+const sendButton=()=>el('button',{className:'gold',textContent:'Send changes to PS5',onclick:sendAll});
+let catalog=null,query='';
+const loadCatalog=()=>fetch('/catalog',{headers:{'X-Token':token}}).then(r=>r.json()).then(x=>{catalog=x;draw()});
+function results(box){
+ const q=query.trim().toLowerCase();
+ const found=q.length<2?[]:catalog.filter(i=>i.name.toLowerCase().includes(q)).slice(0,24);
+ box.replaceChildren(...found.map(i=>el('div',{className:'item'},pic(i.name),el('span',{textContent:i.name}),
+  el('button',{textContent:'Add',onclick:()=>{if(draft.add.length<40){draft.add.push({...i,count:i.kind==='g'?10:1});draw()}}}))));
+ paint();loadPics();
+}
 const send=edits=>{tab='Connect';post('/send',{edits}).then(draw)};
 function editor(title,note,...fields){
  const c=guide&&guide.save;
  if(!c)return[el('h2',{textContent:title}),line('need','Get your save on the Connect tab first.')];
  return[el('h2',{textContent:title}),el('p',{textContent:note}),el('div',{className:'card'},...fields.map(f=>f(c))),
-  el('button',{className:'gold',textContent:'Send changes to PS5',onclick:()=>{if(!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats})}})];
+  sendButton()];
 }
 const pics={},asked=new Set();
 function paint(){document.querySelectorAll('img[data-pic]').forEach(i=>{const u=pics[i.dataset.pic];if(u){i.src=u;i.hidden=false}})}
@@ -133,8 +147,22 @@ const pages={
    line('need','Restoring replaces what is on your PS5, so back up first if you want to keep your current progress.')]},
  Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v}),c=>el('button',{textContent:'Max runes',onclick:()=>{draft.runes=999999999;draw()}})),
  Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
- 'Add items':()=>[el('h2',{textContent:'Add items'}),soon(),el('div',{className:'card'},el('input',{disabled:true,placeholder:'Search items'}),el('p',{textContent:'Weapons, armor, talismans and more will list here.'}))],
- Map:()=>[el('h2',{textContent:'Map unlock'}),soon(),el('div',{className:'card'},el('p',{textContent:'Reveals the map and turns on safe sites of grace. Boss areas and story-breaking graces stay locked.'}),off('Unlock map'))]
+ 'Add items'(){
+  const c=guide&&guide.save;
+  if(!c)return[el('h2',{textContent:'Add items'}),line('need','Get your save on the Connect tab first.')];
+  if(!catalog){loadCatalog();return[el('h2',{textContent:'Add items'}),line('need','Loading...')]}
+  const box=el('div',{className:'grid'});
+  const search=el('input',{placeholder:'Search weapons, armor, talismans, stones...',value:query,className:'search',oninput:e=>{query=e.target.value;results(box)}});
+  const picked=draft.add.map((i,n)=>el('div',{className:'item'},pic(i.name),el('span',{textContent:i.name}),
+   ...(i.kind==='g'?[el('input',{type:'number',min:1,max:99,value:i.count,oninput:e=>{i.count=Math.min(99,Math.max(1,Number(e.target.value)||1))}})]:[]),
+   el('button',{textContent:'Remove',onclick:()=>{draft.add.splice(n,1);draw()}})));
+  results(box);
+  return[el('h2',{textContent:'Add items'}),el('p',{textContent:'Untested on a PS5. Weapons come in at +0.'}),search,box,
+   ...(picked.length?[el('div',{className:'card'},el('strong',{textContent:'Going into your save'}),...picked),sendButton()]:[])]},
+ Map(){
+  return[el('h2',{textContent:'Map unlock'}),el('p',{textContent:'Reveals the map and lights the open-world sites of grace. Castles, the capital, late-game and underground graces stay locked. Untested on a PS5.'}),
+   el('label',{className:'tick'},el('input',{type:'checkbox',checked:draft.map,onchange:e=>{draft.map=e.target.checked}}),el('span',{textContent:'Unlock the map'})),
+   sendButton()]}
 };
 function draw(){
  nav.replaceChildren(...Object.keys(pages).map(n=>{const b=el('button',{textContent:n,onclick:()=>{tab=n;draw()}});if(n===tab)b.setAttribute('aria-current','page');return b}));

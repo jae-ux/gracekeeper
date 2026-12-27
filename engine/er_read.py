@@ -85,6 +85,7 @@ def _slot(data, start):
                     owned[handle] = owned.get(handle, 0) + quantity
         return at + 4 + common * 12 + 4 + key * 12 + 8
 
+    held = pos
     pos = inventory(pos, 0xA80, 0x180)
     pos += 116 + 140 + 24
     pos += 4 + u32(pos) * 8                                             # projectiles
@@ -94,6 +95,7 @@ def _slot(data, start):
     pos += 4 + u32(pos) * 4                                             # regions
     pos += 40 + 1 + 0x40 + 12 + 0x1008 + 0x34 + (8 + 0x1B58 * 16) + 0x408 + 0x1D
     flags = pos
+    gdata = flags - 0x1D - 0x408 - (8 + 0x1B58 * 16)
 
     # the fields after the flags end in a marker that is 2 for a real character: proof that the walk landed right
     pos += EVENT_FLAGS_SIZE + 1
@@ -118,7 +120,7 @@ def _slot(data, start):
         done.add('gear.azur')
     graces = [n for n, byte, bit in json.loads(GRACES.read_text('utf-8')) if data[flags + byte] >> bit & 1]
     return {'name': name, 'level': level, 'done': sorted(done), 'graces': graces, 'runes': u32(player + 0x64),
-            'stats': dict(zip(STATS, struct.unpack_from('<8I', data, player + 0x34))), 'at': player,
+            'stats': dict(zip(STATS, struct.unpack_from('<8I', data, player + 0x34))), 'at': player, 'start': start, 'held': held, 'gdata': gdata, 'flags': flags, 'marker': pos,
             'runesEver': u32(player + 0x68), 'items': _items(owned, weapons, armor)}
 
 
@@ -136,7 +138,7 @@ def characters(data):
 MAX_RUNES = 999999999
 
 
-def edit(data, name, runes=None, stats=None):
+def edit(data, name, runes=None, stats=None, map=False, add=None):
     """A copy of the save with that character's held runes and/or attributes changed; nothing else is touched.
     stats: {attribute: 1..99} for any of STATS. The level follows the attributes, as the game counts it."""
     if runes is not None and (type(runes) is not int or not 0 <= runes <= MAX_RUNES):
@@ -167,4 +169,11 @@ def edit(data, name, runes=None, stats=None):
             if struct.unpack_from('<I', out, i + 0x22)[0] == old:
                 struct.pack_into('<I', out, i + 0x22, level)
             i = out.find(label, i + 2)
-    return bytes(out)
+    result = bytes(out)
+    if map or add:
+        import er_unlock
+        if map:
+            result = er_unlock.unlock_map(result, name)
+        if add:
+            result = er_unlock.add_items(result, name, add)
+    return result

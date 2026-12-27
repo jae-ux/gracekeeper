@@ -162,3 +162,12 @@ def test_update_installs_only_a_newer_complete_release(tmp_path):
     assert er_update.update(tmp_path, '', server('er_x.py', good)).startswith('Updated')
     assert (tmp_path / 'er_x.py').read_bytes() == new
     assert 'latest' in er_update.update(tmp_path, '', server('er_x.py', good))
+
+
+def test_only_listed_items_can_be_added():
+    import er_unlock
+    import pytest
+    names = {x['name'] for x in er_unlock.catalog()}
+    assert 'Moonveil' in names and 'Smithing Stone [1]' in names and 'Stonesword Key' not in names
+    with pytest.raises(ValueError):
+        er_unlock.add_items(b'', 'Ann', [{'kind': 'g', 'id': 8109, 'count': 1}])
