@@ -6,6 +6,10 @@ This is a modified version of Save Garage, not the official one, and NotHGM does
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 ([support Save Garage](https://savegarage.dev/support)). Not affiliated with FromSoftware, Bandai Namco or Sony.
 
+## Download
+
+**[Download for Mac](https://github.com/jae-ux/gracekeeper/releases/latest/download/Gracekeeper-Mac.zip)** | **[Download for Windows](https://github.com/jae-ux/gracekeeper/releases/latest/download/Gracekeeper-Windows.zip)**
+
 ## Features
 
 - See your level, stats, runes, inventory, graces and bosses beaten
@@ -36,8 +40,9 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 
 ## How to use
 
-1. Unzip the Gracekeeper folder and run Gracekeeper.exe. Windows will warn you because it isn't signed:
-   More info > Run anyway. It hasn't been tested on a real PC yet. There's no Mac download yet.
+1. Mac: unzip and open Gracekeeper. If macOS blocks it, go to System Settings > Privacy & Security > Open Anyway.
+   Windows: unzip the whole folder and run Gracekeeper.exe. If Windows warns you, More info > Run anyway.
+   The app isn't signed, and the Windows version hasn't been tested on a real PC yet.
 2. Go to Connect and press Get my save. The first time, on your PS5 open Settings > System > System Software >
    Data Transfer and pick Gracekeeper Pairing.
 3. Make your changes and press Send changes to PS5. Delete the save on the PS5 when it asks, then in Data Transfer
