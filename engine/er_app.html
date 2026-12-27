@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erdtree Garage</title><style>
+:root{--bg:#0d0d0b;--panel:#161512;--line:#35301f;--gold:#d8b65c;--text:#ece6d4;--dim:#98927f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+h1,h2{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:400;color:var(--gold);letter-spacing:.04em;margin:0}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+footer{border:0;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+h1{font-size:22px}h2{font-size:26px;margin-bottom:8px}
+main{flex:1;display:grid;grid-template-columns:190px 1fr}
+nav{border-right:1px solid var(--line);padding:16px 10px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;color:var(--dim);padding:10px 14px;border-radius:0}
+nav button[aria-current=page]{color:var(--gold);border-color:var(--gold);background:var(--panel)}
+section{padding:28px 32px;max-width:720px}
+button,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 16px}
+button{cursor:pointer}button.gold{border-color:var(--gold);color:var(--gold)}
+button:disabled,input:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0}
+.soon{display:inline-block;border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:1px 12px;font-size:12px}
+.code{font:28px ui-monospace,Menlo,monospace;color:var(--gold);letter-spacing:.1em}
+a{color:var(--gold)}summary{cursor:pointer;color:var(--gold);font-size:17px}
+label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick input{width:auto;margin-top:5px;accent-color:var(--gold)}
+.warn{color:#e59a62;font-size:13px}.need{color:var(--dim);font-size:13px}.ready{color:#8fbf7a}pre{white-space:pre-wrap;word-break:break-all;font-size:13px;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}.row input{width:110px}
+@media(max-width:640px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border:0}}
+</style></head><body>
+<header><h1>Erdtree Garage</h1><span id="status" role="status">Not connected</span></header>
+<main><nav id="nav" aria-label="Sections"></nav><section id="view"></section></main>
+<footer><span>Offline saves only. A modified version of Save Garage, not the official one. <br>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</span>
+<button onclick="const b=this;b.textContent='Checking...';fetch('/update',{method:'POST',headers:{'X-Token':token}}).then(r=>r.json()).then(j=>b.textContent=j.message).catch(()=>b.textContent='Could not check for updates.')">Check for updates</button>
+</footer>
+<script>
+const token=location.hash.slice(1),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let tab='Connect',state={status:'idle',log:[]},last='';
+const post=(path,body)=>fetch(path,{method:'POST',headers:{'X-Token':token},body:JSON.stringify(body||{})}).then(poll);
+const soon=()=>el('span',{className:'soon',textContent:'Not working yet'});
+const off=text=>el('button',{disabled:true,textContent:text});
+const field=name=>el('label',{className:'row'},name,el('input',{disabled:true,placeholder:'?'}));
+let guide=null;const open=new Set();
+const loadGuide=()=>fetch('/guide',{headers:{'X-Token':token}}).then(r=>r.json()).then(g=>{guide=g;draw()});
+const has=id=>guide.done.includes(id);
+const missing=needs=>needs.filter(n=>!has(n)).map(n=>guide.flags[n]);
+function tick(id,text,...extra){
+ const box=el('input',{type:'checkbox',checked:has(id),onchange:()=>fetch('/tick',{method:'POST',headers:{'X-Token':token},body:JSON.stringify({id,on:box.checked})}).then(r=>r.json()).then(g=>{guide=g;draw()})});
+ return el('label',{className:'tick'},box,el('span',{},el('div',{textContent:text}),...extra));
+}
+const line=(className,textContent)=>el('div',{className,textContent});
+function fold(key,title,...kids){
+ const d=el('details',{className:'card',open:open.has(key)},el('summary',{textContent:title}),...kids);
+ d.ontoggle=()=>d.open?open.add(key):open.delete(key);return d;
+}
+const fromSave=()=>{const c=guide.save;
+ if(guide.saveProblem)return line('warn','Could not read your save: '+guide.saveProblem);
+ if(!c)return line('need','No save read yet. Get it on the Connect tab.');
+ return fold('save','From your save: '+c.name+', level '+c.level,line('need','Boss wins and items tick themselves. Quest steps are still by hand.'),line('need','Sites of grace found: '+(c.graces.join(', ')||'none yet')))};
+const draft={runes:null,stats:{}};
+const num=(label,current,min,max,keep)=>el('label',{className:'row'},label,el('input',{type:'number',min,max,value:keep.get()??current,oninput:e=>keep.set(e.target.value===''?null:Number(e.target.value))}));
+const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null);
+const send=edits=>{tab='Connect';post('/send',{edits}).then(draw)};
+function editor(title,note,...fields){
+ const c=guide&&guide.save;
+ if(!c)return[el('h2',{textContent:title}),line('need','Get your save on the Connect tab first.')];
+ return[el('h2',{textContent:title}),el('p',{textContent:note}),el('div',{className:'card'},...fields.map(f=>f(c))),
+  el('button',{className:'gold',textContent:'Send changes to PS5',onclick:()=>{if(!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats})}})];
+}
+const pages={
+ Areas(){
+  if(!guide)return[el('h2',{textContent:'Locked areas'})];
+  return[el('h2',{textContent:'Locked areas'}),el('p',{textContent:'Each area shows what you still need.'}),fromSave(),
+   fold('flags','What I have',...Object.entries(guide.flags).map(([id,t])=>tick(id,t))),
+   ...guide.areas.map(([name,needs,how])=>{const m=missing(needs);return el('div',{className:'card'},el('strong',{textContent:name}),
+    line(m.length?'warn':'ready',m.length?'Still need: '+m.join(', '):needs.length?'Ready to go':'No single requirement'),line('need',how))})]},
+ Gear(){
+  if(!guide)return[el('h2',{textContent:'Gear'})];
+  const label=id=>{if(guide.flags[id])return guide.flags[id];const[q,s]=id.split('.');const quest=guide.quests.find(x=>x[0]===q);return quest[1]+': '+quest[2].find(x=>x[0]===s)[1]};
+  return[el('h2',{textContent:'Gear'}),el('p',{textContent:'Open an item to see what is left to do. Ticks count everywhere.'}),fromSave(),
+   ...guide.gear.map(([g,name,needs,how,warning])=>{const got=has('gear.'+g),left=needs.filter(n=>!has(n)).length;
+    return fold('gear.'+g,name+(got?'  (got it)':left?'  ('+left+' to do)':'  (go get it)'),
+     ...(warning?[line('warn',warning)]:[]),...needs.map(n=>tick(n,label(n))),line('need',how),tick('gear.'+g,'I got it'))})]},
+ Quests(){
+  if(!guide)return[el('h2',{textContent:'Questlines'})];
+  return[el('h2',{textContent:'Questlines'}),el('p',{textContent:'Spoilers inside. Tick steps as you do them.'}),fromSave(),
+   ...guide.quests.map(([q,name,steps])=>{const n=steps.filter(s=>has(q+'.'+s[0])).length;
+    return fold(q,name+'  ('+n+'/'+steps.length+')',...steps.map(([s,text,needs,warning])=>{const m=missing(needs);
+     return tick(q+'.'+s,text,...(m.length?[line('warn','First: '+m.join(', '))]:[]),...(warning?[line('need',warning)]:[]))}))})]},
+
+ Connect(){
+  const out=[el('h2',{textContent:'Get your save'}),el('p',{textContent:'Pulls your Elden Ring save off the PS5 and unlocks it. Nothing gets sent back, and you delete nothing. Your save is uploaded to GarlicSaves to be unlocked.'})];
+  const busy=state.status==='running';
+  out.push(el('button',{className:'gold',disabled:busy,textContent:busy?'Working...':'Get my save',onclick:()=>post('/start')}));
+  out.push(el('p',{},el('button',{disabled:busy,textContent:'Send back unchanged (test this first)',onclick:()=>post('/send',{edits:null})})));
+  out.push(el('p',{},el('button',{textContent:'Put my save on my Desktop',onclick:e=>fetch('/savecopy',{method:'POST',headers:{'X-Token':token}}).then(r=>e.target.textContent=r.ok?'Done: elden-save.zip is on your Desktop':r.status===404?'No save yet. Press Get my save first.':'Could not write to your Desktop')})));
+  if(state.code)out.push(el('div',{className:'card'},el('div',{textContent:'Sign in to GarlicSaves with this code'}),el('div',{className:'code',textContent:state.code.code}),
+    el('a',{href:/^https:\/\/garlicsaves\.com\//.test(state.code.link)?state.code.link:'https://garlicsaves.com',target:'_blank',rel:'noopener',textContent:'Open GarlicSaves'})));
+  if(state.question)out.push(el('div',{className:'card'},el('p',{textContent:state.question.text}),
+    ...state.question.choices.map(c=>el('button',{className:'gold',textContent:c,onclick:()=>post('/answer',{choice:c})}))));
+  if(state.error)out.push(el('div',{className:'card'},el('strong',{textContent:'That did not work'}),el('pre',{textContent:state.error})));
+  if(state.result){const t=state.result.join('\n');out.push(el('div',{className:'card'},el('strong',{textContent:'Result'}),el('pre',{textContent:t}),
+    el('button',{textContent:'Copy',onclick:e=>navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copied')})));}
+  if(state.log.length)out.push(el('div',{className:'card'},el('pre',{textContent:state.log.join('\n')})));
+  return out},
+ Backups(){
+  const busy=state.status==='running',go=path=>{tab='Connect';post(path).then(draw)};
+  return[el('h2',{textContent:'Backups'}),el('p',{textContent:'Every save you download is kept on this Mac, untouched. Back up before you edit or before a big fight.'}),
+   el('p',{},el('button',{className:'gold',disabled:busy,textContent:'Back up now',onclick:()=>go('/start')})),
+   el('p',{},el('button',{disabled:busy,textContent:'Restore a backup',onclick:()=>go('/restore')})),
+   line('need','Restoring replaces what is on your PS5, so back up first if you want to keep your current progress.')]},
+ Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v})),
+ Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
+ 'Add items':()=>[el('h2',{textContent:'Add items'}),soon(),el('div',{className:'card'},el('input',{disabled:true,placeholder:'Search items'}),el('p',{textContent:'Weapons, armor, talismans and more will list here.'}))],
+ Map:()=>[el('h2',{textContent:'Map unlock'}),soon(),el('div',{className:'card'},el('p',{textContent:'Reveals the map and turns on safe sites of grace. Boss areas and story-breaking graces stay locked.'}),off('Unlock map'))]
+};
+function draw(){
+ nav.replaceChildren(...Object.keys(pages).map(n=>{const b=el('button',{textContent:n,onclick:()=>{tab=n;draw()}});if(n===tab)b.setAttribute('aria-current','page');return b}));
+ view.replaceChildren(...pages[tab]());
+ const s={idle:'Not connected',running:'Working',done:'Save pulled',error:'Stopped'}[state.status];if(status_.textContent!==s)status_.textContent=s;
+}
+const nav=document.getElementById('nav'),view=document.getElementById('view'),status_=document.getElementById('status');
+async function poll(){
+ try{const r=await fetch('/state',{headers:{'X-Token':token}});if(!r.ok)throw 0;const t=await r.text();if(t!==last){last=t;const was=state&&state.status;state=JSON.parse(t);draw();if(state.status==='done'&&was!=='done')loadGuide()}}
+ catch{last='';status_.textContent='App closed. Open Erdtree Garage again.'}
+}
+draw();loadGuide();poll();setInterval(poll,1000);
+</script></body></html>

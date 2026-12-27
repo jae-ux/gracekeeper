@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "files": {
+  "ER-SAVE-EDITOR-LICENSE.txt": "249b6ba67172fdf76ea07854e98a096383036d97d2e9fabed278fd47679a81fd",
+  "er_app.html": "a0bae35488d9ef166c2b9bd8f2c0c23bc288dcb046b466cf86c0216ae73176ef",
+  "er_app.py": "206f9a28309d108bf1db2b1a92549d32690b78ac25469a4b59be839d909fe509",
+  "er_graces.json": "3c0bb57550170769eb19c8946797cb4e5680671f33302952ccec728aa60d7c52",
+  "er_guide.py": "1cc915f0b884bc3f61f25bced31f72a35892aea3a84aaacf088f7700bd87d9c0",
+  "er_pull.py": "df81291793be42007e98cba1c4abea2f5e9b747d273b59b6a2407d087bc853fe",
+  "er_read.py": "c22f5f28cb05c191b7165d3c08d97bec65798c2d7bbb37c9a43f524ec89d3aab",
+  "er_send.py": "2e82be8f9cfeee9a9c9e353b3c4d97ad21b17a723cf39f299d250fe20374c91c",
+  "er_titles.py": "2d84880534ff036a5cb933903548b33bdf1d578fd3b55caefcfc46267bf18461",
+  "er_update.py": "b243cab8465c8c6dbec1e72df08dbe81ad05d52319d93d1e6c231c19d522bccf",
+  "er_worker.py": "f9a953ad42648cc6b64b2192f1661577bab91300b017ceea9e2ac6848b70d1a6"
+ }
+}
