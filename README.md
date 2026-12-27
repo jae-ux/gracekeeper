@@ -3,7 +3,8 @@
 Back up, edit and restore your Elden Ring save on PS5. No jailbreak.
 
 This is a modified version of Save Garage, not the official one, and NotHGM doesn't support it.
-Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). Not affiliated with FromSoftware, Bandai Namco or Sony.
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+([support Save Garage](https://savegarage.dev/support)). Not affiliated with FromSoftware, Bandai Namco or Sony.
 
 ## Features
 
@@ -35,5 +36,11 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 
 ## Credits
 
-Save Garage by NotHGM. Item layouts from ClayAmore/ER-Save-Editor (MIT). Item stats from deliton/eldenring-api (MIT).
-GPL v3, see LICENSE and NOTICE. This repo has the Elden Ring files added to Save Garage (commit 7bd60a4).
+- [Save Garage](https://github.com/NotHGM/save-garage) by [NotHGM](https://github.com/NotHGM). If you like this, [support the original](https://savegarage.dev/support).
+- [Everyone Save Garage builds on](https://github.com/NotHGM/save-garage/blob/main/CREDITS.md), including [gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor) by CoreyLyu76 and [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) by earthonion
+- [GarlicSaves](https://garlicsaves.com) unlocks and locks the save
+- [ER-Save-Editor](https://github.com/ClayAmore/ER-Save-Editor) by ClayAmore for item layouts (MIT)
+- [eldenring-api](https://github.com/deliton/eldenring-api) by deliton for item stats (MIT)
+- [Elden Ring Wiki](https://eldenring.fandom.com) for item pictures, loaded while you use the app
+
+GPL v3, see [LICENSE](LICENSE) and [NOTICE](NOTICE). This repo has the Elden Ring files added to Save Garage (commit 7bd60a4).
