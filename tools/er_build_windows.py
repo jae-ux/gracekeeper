@@ -22,7 +22,7 @@ shutil.copytree(root / 'tools/windows', out / 'source-of-launcher', ignore=skip)
 (out / 'READ ME.txt').write_text('Unzip the whole folder, then double-click Gracekeeper.exe.\n'
     'If Windows says it protected your PC: More info, then Run anyway (the app is not signed).\n'
     'If Windows Firewall asks, click Allow, or the PS5 cannot reach it.\n'
-    'A modified version of Save Garage by NotHGM (https://github.com/NotHGM/save-garage). GPL-3.0; see LICENSE and NOTICE.\n',
+    'Gracekeeper 1.0\nA modified version of Save Garage by NotHGM (https://github.com/NotHGM/save-garage). GPL-3.0; see LICENSE and NOTICE.\n',
     'utf-8', newline='\r\n')
 url = 'https://www.python.org/ftp/python/%s/python-%s-embed-amd64.zip' % (PY, PY)
 zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url).read())).extractall(out / 'python')

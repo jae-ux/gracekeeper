@@ -1,51 +1,39 @@
-# Gracekeeper
+# Gracekeeper 1.0
 
-**Back up, edit and restore your offline Elden Ring save on a PS5. No jailbreak, nothing installed on the console.**
+Back up, edit and restore your Elden Ring save on PS5. No jailbreak.
 
-A modified version of Save Garage, not the official one. NotHGM does not make, check or support it.
+This is a modified version of Save Garage, not the official one, and NotHGM doesn't support it.
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). Not affiliated with FromSoftware, Bandai Namco or Sony.
 
-## What it does
+## Features
 
-| Section | What you get |
-|---|---|
-| My Save | Your level, stats, runes, inventory, sites of grace and big bosses beaten |
-| Saves | Every download kept, named how you like, copied to your Desktop or put back on the PS5 |
-| Gear | Weapons, shields, armor, talismans, spells, spirit ashes, crystal tears, consumables, materials and upgrades, with stats and boss warnings |
-| Runes and Stats | Set held runes and your eight stats |
-| Map | Reveal the map and light the open-world sites of grace |
-| Areas and Quests | What you still need for locked areas and questlines |
+- See your level, stats, runes, inventory, graces and bosses beaten
+- Keep named backups, copy them to your Desktop or put one back
+- Add weapons, armor, talismans, spells, spirit ashes, materials and more
+- Set your runes and stats
+- Reveal the map and unlock open-world graces
+- Check what you still need for locked areas and quests
 
-Not covered: arrows, Ashes of War, throwing pots, Xbox and PC saves.
+No arrows, Ashes of War or throwing pots. PS5 only.
 
-## Before you start
+## Read this first
 
-- **Offline only.** An edited save can get your account penalised if you play it online. In Elden Ring set
-  System, Network, Launch setting to **Play Offline** first. Nothing here makes it safe online.
-- **Your save is uploaded to [GarlicSaves](https://garlicsaves.com)** to be unlocked and locked again. You sign in
-  with your own GarlicSaves account. The queue can be slow without Priority.
-- Sending a save back means deleting that save on the PS5 first. Keep your backup.
-- Item editing has had very little testing on real consoles. Try one change first.
+- Play offline. Set System > Network > Launch setting to Play Offline. An edited save can get you banned online.
+- Your save is uploaded to GarlicSaves (https://garlicsaves.com) to unlock it, so you need your own account there.
+- Putting a save back means deleting the one on your PS5 first. Keep a backup.
+- Item editing hasn't been tested much. Try one change before doing a bunch.
 
-## Using it
+## How to use
 
-1. **Get:** on Windows, unzip the whole `Gracekeeper` folder and run `Gracekeeper.exe` (not signed: More info, then
-   Run anyway; allow it through the firewall). Windows has not been tested on a real PC yet. A ready-made Mac download
-   is not published yet.
-2. **Connect tab:** Get my save. Sign in to GarlicSaves, then on the PS5 open Settings, System, System Software,
-   Data Transfer and pick **Save Garage Pairing** the first time.
-3. **Edit** on any tab, then **Send changes to PS5**. Delete the save on the PS5 when asked, open Data Transfer, pick
-   **Save Garage** and tick **User data only**.
-4. **Play, then Get my save again** before your next edit, or you will send old progress back.
-
-**Check for updates** (bottom of the app) installs new versions.
-
-## Mods
-
-PC mods, such as those on Nexus Mods, change the PC game's files. They cannot run on a PS5 and this app does not
-install them.
+1. Unzip the Gracekeeper folder and run Gracekeeper.exe. Windows will warn you because it isn't signed:
+   More info > Run anyway. It hasn't been tested on a real PC yet. There's no Mac download yet.
+2. Go to Connect and press Get my save. The first time, on your PS5 open Settings > System > System Software >
+   Data Transfer and pick Save Garage Pairing.
+3. Make your changes and press Send changes to PS5. Delete the save on the PS5 when it asks, then in Data Transfer
+   pick Save Garage and tick only User data.
+4. After you've played, press Get my save again before editing, or you'll lose that progress.
 
 ## Credits
 
-Save Garage by NotHGM; item layouts from ClayAmore/ER-Save-Editor (MIT); item stats from deliton/eldenring-api (MIT).
-GNU GPL v3; see LICENSE and NOTICE. This repository holds the Elden Ring files added to Save Garage (commit 7bd60a4).
+Save Garage by NotHGM. Item layouts from ClayAmore/ER-Save-Editor (MIT). Item stats from deliton/eldenring-api (MIT).
+GPL v3, see LICENSE and NOTICE. This repo has the Elden Ring files added to Save Garage (commit 7bd60a4).
