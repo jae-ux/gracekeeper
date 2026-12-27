@@ -22,7 +22,7 @@ label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick
 .warn{color:#e59a62;font-size:13px}.need{color:var(--dim);font-size:13px}.ready{color:#8fbf7a}pre{white-space:pre-wrap;word-break:break-all;font-size:13px;margin:8px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}.row input{width:110px}
 @media(max-width:640px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border:0}}
-.pic{width:48px;height:48px;object-fit:contain;flex:none}.hero{display:block;width:100%;height:170px;object-fit:cover;object-position:center 25%;border-radius:8px;border:1px solid var(--line);margin:0 0 12px}.big{display:block;max-width:220px;max-height:220px;margin:8px auto}.face{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:8px;flex:none}.card summary,label.tick{align-items:center}.card summary{display:flex;gap:12px}.tabs button{display:flex;align-items:center;gap:6px}.tabs .pic{width:26px;height:26px}label.tick>span{flex:1;display:flow-root}.tick .face{float:right;margin-left:12px}header .pic{width:34px;height:34px}header h1{margin-right:auto}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{display:flex;align-items:center;gap:8px}
+.pic{width:48px;height:48px;object-fit:contain;flex:none}.hero{display:block;width:100%;height:170px;object-fit:cover;object-position:center 25%;border-radius:8px;border:1px solid var(--line);margin:0 0 12px}.big{display:block;max-width:220px;max-height:220px;margin:8px auto}.face{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:8px;flex:none}.card summary,label.tick{align-items:center}.card summary{display:flex;gap:12px}.tabs button{display:flex;align-items:center;gap:6px}.tabs .pic{width:26px;height:26px}label.tick>span{flex:1;display:flow-root}.tick .face{float:right;margin-left:12px}img.hero[data-pic="File:ER Lands Between Map.jpg"]{height:340px;object-fit:contain}header .pic{width:34px;height:34px}header h1{margin-right:auto}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{display:flex;align-items:center;gap:8px}
 .search{width:100%;margin-bottom:10px}.item button{margin-left:auto}.item input{width:70px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{padding:5px 12px}.entry{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.entry details{flex:1}.entry summary{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px}.entry button{padding:5px 10px;font-size:13px}.waiting{position:sticky;top:0;z-index:1}.waiting .need{max-height:60px;overflow:auto}
 progress{display:block;width:100%;height:10px;accent-color:var(--gold);margin:8px 0}
@@ -114,7 +114,7 @@ const send=edits=>{tab='Connect';post('/send',{edits}).then(draw)};
 function editor(title,note,...fields){
  const c=guide&&guide.save;
  if(!c)return[el('h2',{textContent:title}),line('need','Get your save on the Connect tab first.')];
- return[el('h2',{textContent:title}),hero(title==='Runes'?'Great Rune':'Larval Tear'),el('p',{textContent:note}),el('div',{className:'card'},...fields.map(f=>f(c))),
+ return[el('h2',{textContent:title}),hero(title==='Runes'?'Erdtree':'Rennala respec'),el('p',{textContent:note}),el('div',{className:'card'},...fields.map(f=>f(c))),
   sendButton()];
 }
 const pics={},asked=new Set();
@@ -130,12 +130,29 @@ async function loadPics(){
   catch(e){part.forEach(n=>asked.delete(n))}
  }
 }
-const pic=(name,className='pic')=>{const i=el('img',{className,loading:'lazy',alt:'',referrerPolicy:'no-referrer',hidden:!pics[name]});i.dataset.pic=name;if(pics[name])i.src=pics[name];return i};
-const AREA_PICS={'Shadow of the Erdtree (DLC)':'Shadow of the Erdtree'};
+// where a name's own wiki page has no picture, or the wrong one
+const FIX={'Starscourge Radahn':'File:ER Starscourge Radahn.png','Morgott, the Omen King':'File:ER Morgott Boss.png','Rykard, Lord of Blasphemy':'File:ER Rykard, Lord of Blasphemy.png',
+ 'Stonesword Key':'File:ER Icon Key Item stonesword key.png','Glintstone Pebble':'File:ER Icon Spell Glintstone Pebble.png','Smithing Stone':'File:ER Icon smithing stone 1.png',
+ 'Rennala respec':'File:ER Rennala NPC.png','World map':'File:ER Lands Between Map.jpg',
+ ...Object.fromEntries([1,2,3,4,5,6,7,8].map(n=>['Smithing Stone ['+n+']','File:ER Icon smithing stone '+n+'.png'])),
+ ...Object.fromEntries([1,2,3,4,5,6,7,8,9].map(n=>['Somber Smithing Stone ['+n+']','File:ER Icon somber smithing stone '+n+'.png']))};
+const pic=(wanted,className='pic')=>{const name=FIX[wanted]||wanted;const i=el('img',{className,loading:'lazy',alt:'',referrerPolicy:'no-referrer',hidden:!pics[name]});i.dataset.pic=name;if(pics[name])i.src=pics[name];return i};
+const AREA_PICS={'Shadow of the Erdtree (DLC)':'Gravesite Plain'};
 const FLAG_PICS={radahn:'Starscourge Radahn',mohg:'Mohg, Lord of Blood',rennala:'Rennala, Queen of the Full Moon',morgott:'Morgott, the Omen King',firegiant:'Fire Giant',rykard:'Rykard, Lord of Blasphemy',tworunes:'Great Rune',academykey:'Academy Glintstone Key',rold:'Rold Medallion',stonekey:'Stonesword Key',halig_a:'Haligtree Secret Medallion (Right)',halig_b:'Haligtree Secret Medallion (Left)'};
-const QUEST_PICS={ranni:'Ranni the Witch',millicent:'Millicent',alexander:'Iron Fist Alexander'};
-const STEP_PICS={'ranni.meet':'Ranni the Witch','ranni.team':'Blaidd the Half-Wolf','ranni.nokron':'Nokron, Eternal City','ranni.blade':'Fingerslayer Blade','ranni.give':'Carian Inverted Statue','ranni.portal':'Carian Study Hall','ranni.shadow':'Baleful Shadow','ranni.ring':'Dark Moon Ring','ranni.astel':'Astel, Naturalborn of the Void','ranni.end':'Dark Moon Greatsword',
- 'millicent.needle':"Commander O'Neil",'millicent.gowry':'Gowry','millicent.church':'Church of the Plague','millicent.arm':"Valkyrie's Prosthesis",'millicent.altus':'Altus Plateau','millicent.choice':"Miquella's Haligtree",
+const QUEST_PICS={blaidd:"Blaidd the Half-Wolf",fia:"Fia",sellen:"Sorceress Sellen",volcano:"Rya",hyetta:"Hyetta",varre:"White Mask Varré",corhyn:"Brother Corhyn",nepheli:"Nepheli Loux",boc:"Boc the Seamster",dung:"Dung Eater",patches:"Patches",ranni:'Ranni the Witch',millicent:'Millicent',alexander:'Iron Fist Alexander'};
+const STEP_PICS={"blaidd.howl":"Mistwood Ruins","blaidd.darriwil":"Forlorn Hound Evergaol","blaidd.siofra":"Siofra River","blaidd.festival":"Redmane Castle","blaidd.end":"Blaidd the Half-Wolf",
+ "fia.knife":"Rogier","fia.dagger":"Weathered Dagger","fia.champions":"Deeproot Depths","fia.cursemark":"Divine Tower of Liurnia","fia.dream":"Lichdragon Fortissax",
+ "sellen.meet":"Waypoint Ruins","sellen.azur":"Primeval Sorcerer Azur","sellen.lusat":"Primeval Sorcerer Lusat","sellen.body":"Witchbane Ruins","sellen.puppet":"Sellen's Primal Glintstone","sellen.jerren":"Witch-Hunter Jerren","sellen.end":"Witch's Glintstone Crown",
+ "volcano.necklace":"Rya's Necklace","volcano.manor":"Volcano Manor","volcano.istvan":"Old Knight Istvan","volcano.rileigh":"Tanith","volcano.amnion":"Serpent's Amnion","volcano.choice":"Temple of Eiglay",
+ "hyetta.irina":"Irina","hyetta.grapes":"Shabriri Grape","hyetta.vyke":"Festering Fingerprint Vyke","hyetta.door":"Frenzied Flame Proscription","hyetta.flame":"Three Fingers",
+ "varre.talk":"White Mask Varré","varre.rose":"Rose Church","varre.invade":"Festering Bloody Finger","varre.blood":"Lord of Blood's Favor","varre.medal":"Pureblood Knight's Medal","varre.end":"Mohgwyn Palace",
+ "corhyn.hold":"Brother Corhyn","corhyn.find":"Goldmask","corhyn.leyndell":"Leyndell, Royal Capital","corhyn.mountain":"Mountaintops of the Giants","corhyn.end":"Goldmask",
+ "nepheli.castle":"Nepheli Loux","nepheli.village":"Village of the Albinaurics","nepheli.hawk":"The Stormhawk King","nepheli.throne":"Stormveil Castle",
+ "boc.bush":"Boc the Seamster","boc.needle":"Sewing Needle","boc.gold":"Gold Sewing Needle","boc.end":"Prattling Pate \"You're Beautiful\"",
+ "dung.boggart":"Boiled Prawn","dung.key":"Sewer-Gaol Key","dung.cell":"Dung Eater","dung.moat":"Blackguard Big Boggart","dung.curse":"Seedbed Curse",
+ "patches.cave":"Murkwater Cave","patches.lake":"Liurnia of the Lakes","patches.manor":"Great Horned Tragoth","patches.castanets":"Dancer's Castanets","patches.end":"Patches",
+ 'ranni.meet':'Ranni the Witch','ranni.team':'Blaidd the Half-Wolf','ranni.nokron':'Nokron, Eternal City','ranni.blade':'Fingerslayer Blade','ranni.give':'Carian Inverted Statue','ranni.portal':'Carian Study Hall','ranni.shadow':'Baleful Shadow','ranni.ring':'Dark Moon Ring','ranni.astel':'Astel, Naturalborn of the Void','ranni.end':'Dark Moon Greatsword',
+ 'millicent.needle':'Unalloyed Gold Needle','millicent.gowry':'Gowry','millicent.church':'Church of the Plague','millicent.arm':"Valkyrie's Prosthesis",'millicent.altus':'Altus Plateau','millicent.choice':"Miquella's Haligtree",
  'alexander.stuck':'Saintsbridge','alexander.gael':'Gael Tunnel','alexander.festival':'Redmane Castle','alexander.gelmir':'Mt. Gelmir','alexander.farum':'Crumbling Farum Azula'};
 const CAT_PICS={Weapons:'Moonveil',Shields:'Brass Shield',Armor:"Radahn's Redmane Helm",Talismans:"Radagon's Soreseal",Sorceries:'Glintstone Pebble',Incantations:'Catch Flame','Spirit Ashes':'Mimic Tear Ashes',Flasks:'Flask of Crimson Tears','Crystal Tears':'Faith-knot Crystal Tear',Buffs:'Blood Grease',Consumables:'Throwing Dagger',Materials:'Mushroom',Upgrades:'Smithing Stone'};
 const hero=name=>pic(name,'hero');
@@ -198,14 +215,14 @@ const pages={
    return el('div',{className:'card'},name,line('need',s.what),
     el('button',{className:'gold',disabled:busy,textContent:'Put back on PS5',onclick:()=>{tab='Connect';api('/restore',{id:s.id}).then(poll).then(draw)}}),' ',
     el('button',{textContent:'Copy to Desktop',onclick:e=>api('/saves/export',{id:s.id}).then(r=>r.ok?r.json():Promise.reject()).then(j=>e.target.textContent='On your Desktop: '+j.file).catch(()=>e.target.textContent='Could not copy it')}))};
-  return[el('h2',{textContent:'Saves'}),hero('Roundtable Hold'),el('p',{textContent:'Every save you download is kept on this computer, untouched. Name the good ones.'}),
+  return[el('h2',{textContent:'Saves'}),hero('Limgrave'),el('p',{textContent:'Every save you download is kept on this computer, untouched. Name the good ones.'}),
    el('button',{className:'gold',disabled:busy,textContent:'Back up what is on my PS5 now',onclick:()=>{tab='Connect';post('/start').then(draw)}}),
    line('need','Putting one back replaces what is on your PS5, so back up first if you want to keep your current progress.'),
    ...(saved.length?saved.map(card):[line('need','Nothing saved yet.')])]},
  Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v}),c=>el('button',{textContent:'Max runes',onclick:()=>{draft.runes=999999999;draw()}})),
  Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
  Map(){
-  return[el('h2',{textContent:'Map unlock'}),hero('Map'),el('p',{textContent:'Reveals the map and lights the open-world sites of grace. Castles, the capital, late-game and underground graces stay locked. Untested on a PS5.'}),
+  return[el('h2',{textContent:'Map unlock'}),hero('World map'),el('p',{textContent:'Reveals the map and lights the open-world sites of grace. Castles, the capital, late-game and underground graces stay locked. Untested on a PS5.'}),
    el('label',{className:'tick'},el('input',{type:'checkbox',checked:draft.map,onchange:e=>{draft.map=e.target.checked}}),el('span',{textContent:'Unlock the map'})),
    sendButton()]}
 };

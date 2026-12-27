@@ -1,12 +1,12 @@
 {
- "version": 12,
+ "version": 13,
  "files": {
   "ER-SAVE-EDITOR-LICENSE.txt": "249b6ba67172fdf76ea07854e98a096383036d97d2e9fabed278fd47679a81fd",
-  "er_app.html": "e19670aaacde813b7cc009efca8dd62a9346b8f63e6832af0447b107ffeb8737",
+  "er_app.html": "3e3607ab0edc9d230aae91f168b13467a47fcc458103ace456e39ada9b5bea77",
   "er_app.py": "705db57fc619021715cf79d2f4b011454e93afc27df608cad5d9386f01addd53",
   "er_brand.py": "2b630adb94e4abce06b37b8a32b97ea62885416f03d35b18953a6e1ba45d0a28",
   "er_graces.json": "3c0bb57550170769eb19c8946797cb4e5680671f33302952ccec728aa60d7c52",
-  "er_guide.py": "a64489886871e20dd1f373f7c83f7b03d3f6c77627fdc65ff10d4cd1c35eead4",
+  "er_guide.py": "561de41e8c55fc0a7b8464fce70967790cbafab74b96c6f88ea63ed22f02a161",
   "er_info.json": "9f8f653376fbc2ea0f4fd0c84939d2ae1798153ba3892aba5daf856fc2c09d60",
   "er_items.json": "3aa0f7b65300285c5d9d5cbbe1db6b9a855af8fd79b75bb38d185767a6b8f923",
   "er_library.py": "07d98d53f01b29ea27a3df8ed7303d826662ba1072a76521042d5652599ebccb",
