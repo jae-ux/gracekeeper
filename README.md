@@ -17,6 +17,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 - Add weapons, armor, talismans, spells, spirit ashes, buffs, flask upgrades, materials and more
 - Set your runes and stats
 - Reveal the map and unlock open-world graces
+- Turn sites of grace, summoning pools and colosseums on or off, and kill or revive bosses (experimental)
 - Check what you still need for locked areas and quests
 
 No arrows, Ashes of War or throwing pots. PS5 only.
@@ -30,6 +31,8 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 | ![Questlines](screenshots/quests.png) | ![What each area needs](screenshots/areas.png) |
 | **Map unlock** | **Runes** |
 | ![Map unlock](screenshots/map.png) | ![Set your runes](screenshots/runes.png) |
+| **World** | |
+| ![Bosses, graces, pools and colosseums](screenshots/world.png) | |
 
 ## Read this first
 
@@ -57,7 +60,7 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 - [Everyone Save Garage builds on](https://github.com/NotHGM/save-garage/blob/main/CREDITS.md), including [gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor) by CoreyLyu76 and [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) by earthonion
 - [GarlicSaves](https://garlicsaves.com) unlocks and locks the save
 - [ER-Save-Editor](https://github.com/ClayAmore/ER-Save-Editor) by ClayAmore for item layouts (MIT)
-- [er-save-manager](https://github.com/Hapfel1/er-save-manager) by Hapfel for quest progress flags (from its MIT-licensed version)
+- [er-save-manager](https://github.com/Hapfel1/er-save-manager) by Hapfel for quest progress and boss flags (from its MIT-licensed version)
 - [eldenring-api](https://github.com/deliton/eldenring-api) by deliton for item stats (MIT)
 - [Elden Ring Wiki](https://eldenring.fandom.com) for item pictures, loaded while you use the app
 

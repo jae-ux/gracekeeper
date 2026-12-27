@@ -57,13 +57,30 @@ const fromSave=()=>{const c=guide.save;
  if(guide.saveProblem)return line('warn','Could not read your save: '+guide.saveProblem);
  if(!c)return line('need','No save read yet. Get it on the Connect tab.');
  return fold('save','From your save: '+c.name+', level '+c.level,line('need','Boss wins and items tick themselves. Quest steps are still by hand.'),line('need','Sites of grace found: '+(c.graces.join(', ')||'none yet')))};
-const draft={runes:null,stats:{},map:false,add:[],quests:false};
+const draft={runes:null,stats:{},map:false,add:[],quests:false,world:{}};
 const questTicks=()=>draft.quests&&guide?guide.writable.filter(has):[];
 const num=(label,current,min,max,keep)=>el('label',{className:'row'},label,el('input',{type:'number',min,max,value:keep.get()??current,oninput:e=>keep.set(e.target.value===''?null:Number(e.target.value))}));
-const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null)||draft.map||draft.add.length>0||questTicks().length>0;
+const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null)||draft.map||draft.add.length>0||questTicks().length>0||Object.keys(draft.world).length>0;
 // every change made on any tab goes in one send, because each send starts from the last download
 function sendAll(){const c=guide&&guide.save;if(!c||!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));
- send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats,map:draft.map,add:draft.add.map(({kind,id,count})=>({kind,id,count})),quests:questTicks()})}
+ send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats,map:draft.map,add:draft.add.map(({kind,id,count})=>({kind,id,count})),quests:questTicks(),world:Object.entries(draft.world).map(([k,on])=>{const[kind,i]=k.split(':');return[kind,Number(i),on]})})}
+let worldPart='Bosses',worldQuery='';
+const WORDS={boss:['Beaten','Alive','Kill','Revive'],grace:['On','Off','Turn on','Turn off'],colosseum:['Open','Closed','Open it','Close it']};
+function worldRow(kind,i,name,now,extra){
+ const key=kind+':'+i,w=WORDS[kind],next=key in draft.world?draft.world[key]:now,waiting=key in draft.world;
+ const b=el('button',{textContent:waiting?'Undo':next?w[3]:w[2],onclick:()=>{if(waiting)delete draft.world[key];else draft.world[key]=!now;draw()}});
+ return el('div',{className:'row'},el('span',{},el('div',{textContent:name}),line(waiting?'warn':'need',(extra?extra+' · ':'')+(waiting?'Will be '+w[next?0:1].toLowerCase():w[now?0:1]))),b);
+}
+function worldList(box){
+ const q=worldQuery.trim().toLowerCase(),t=guide.world,rows=[];
+ if(worldPart==='Bosses')t.bosses.forEach(([n,region,dead],i)=>{if((n+' '+region).toLowerCase().includes(q))rows.push(worldRow('boss',i,n,dead,region))});
+ else if(worldPart==='Graces')t.graces.forEach(([n,on],i)=>{if(n.toLowerCase().includes(q))rows.push(worldRow('grace',i,n,on))});
+ else{const pool=draft.world['pools:0'],set=v=>()=>{if(v===null)delete draft.world['pools:0'];else draft.world['pools:0']=v;draw()};
+  rows.push(el('div',{className:'card'},el('strong',{textContent:'Summoning pools'}),line(pool===undefined?'need':'warn',pool===undefined?t.pools[0]+' of '+t.pools[1]+' on':'All will be '+(pool?'on':'off')),
+   el('button',{textContent:'All on',onclick:set(true)}),el('button',{textContent:'All off',onclick:set(false)}),...(pool===undefined?[]:[el('button',{textContent:'Undo',onclick:set(null)})])),
+   ...t.colosseums.map(([n,on],i)=>worldRow('colosseum',i,n,on)))}
+ box.replaceChildren(...rows);
+}
 const sendButton=()=>el('button',{className:'gold',textContent:'Send changes to PS5',onclick:sendAll});
 let catalog=null,query='',cat='Weapons',shown=60,more=null;
 const loadCatalog=()=>fetch('/catalog',{headers:{'X-Token':token}}).then(r=>r.json()).then(x=>{catalog=x;draw()});
@@ -225,6 +242,17 @@ const pages={
    ...(saved.length?saved.map(card):[line('need','Nothing saved yet.')])]},
  Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v}),c=>el('button',{textContent:'Max runes',onclick:()=>{draft.runes=999999999;draw()}})),
  Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
+ World(){
+  if(!guide||!guide.world)return[el('h2',{textContent:'World'}),fromSave()];
+  const box=el('div');
+  const tabs=el('div',{className:'tabs'},...['Bosses','Graces','Pools and colosseums'].map(n=>{const b=el('button',{textContent:n,onclick:()=>{worldPart=n;worldQuery='';draw()}});if(n===worldPart)b.className='gold';return b}));
+  const search=el('input',{className:'search',placeholder:'Search...',value:worldQuery,oninput:e=>{worldQuery=e.target.value;worldList(box)}});
+  worldList(box);
+  const n=Object.keys(draft.world).length;
+  return[el('h2',{textContent:'World'}),el('p',{textContent:'Turn sites of grace, summoning pools and colosseums on or off, and kill or revive bosses.'}),
+   line('warn','Experimental and not tested in game. Back up first. Killing a boss here gives no runes or drops.'),
+   ...(n?[el('div',{className:'card waiting'},el('strong',{textContent:n+' waiting to send'}),sendButton())]:[]),
+   tabs,...(worldPart==='Pools and colosseums'?[]:[search]),box]},
  Map(){
   return[el('h2',{textContent:'Map unlock'}),hero('World map'),el('p',{textContent:'Reveals the map and lights the open-world sites of grace. Castles, the capital, late-game and underground graces stay locked. Untested on a PS5.'}),
    el('label',{className:'tick'},el('input',{type:'checkbox',checked:draft.map,onchange:e=>{draft.map=e.target.checked}}),el('span',{textContent:'Unlock the map'})),

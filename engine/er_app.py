@@ -115,9 +115,10 @@ def copy_save(desktop=None):
 
 def valid_edits(edits):
     """An edit request is only ever these three fields, checked again by er_read.edit before anything is written."""
-    return (isinstance(edits, dict) and set(edits) <= {'name', 'runes', 'stats', 'map', 'add', 'quests'}
+    return (isinstance(edits, dict) and set(edits) <= {'name', 'runes', 'stats', 'map', 'add', 'quests', 'world'}
             and isinstance(edits.get('map', False), bool) and isinstance(edits.get('add', []), list) and len(edits.get('add', [])) <= 100
-            and isinstance(edits.get('quests', []), list) and all(isinstance(q, str) for q in edits.get('quests', [])) and isinstance(edits.get('name'), str)
+            and isinstance(edits.get('quests', []), list) and all(isinstance(q, str) for q in edits.get('quests', []))
+            and isinstance(edits.get('world', []), list) and len(edits.get('world', [])) <= 1000 and isinstance(edits.get('name'), str)
             and isinstance(edits.get('stats', {}), (dict, type(None))))
 
 

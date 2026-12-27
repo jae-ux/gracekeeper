@@ -218,3 +218,11 @@ def test_quest_steps_that_write_are_real_steps():
     steps = er_read.quest_steps()
     assert steps and set(steps) <= set(er_guide.STEP_IDS)
     assert all(v in (0, 1) and 0 <= bit < 8 and 0 <= byte < er_read.EVENT_FLAGS_SIZE for f in steps.values() for byte, bit, v in f)
+
+
+def test_world_tables_are_in_range():
+    import er_read
+    t = er_read.world_tables()
+    places = [p for b in t['bosses'] for p in b[2]] + t['pools'] + [g[1:] for g in t['graces'] + t['colosseums']]
+    assert len(t['bosses']) > 200 and len(t['colosseums']) == 3
+    assert all(0 <= byte < er_read.EVENT_FLAGS_SIZE and 0 <= bit < 8 for byte, bit in places)

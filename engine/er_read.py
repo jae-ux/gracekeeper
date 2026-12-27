@@ -143,7 +143,46 @@ def quest_steps():
     return json.loads(Path(__file__).with_name('er_quests.json').read_text('utf-8'))
 
 
-def edit(data, name, runes=None, stats=None, map=False, add=None, quests=None):
+def world_tables():
+    """Bosses, sites of grace, summoning pools and colosseums, each with its place in the event flags."""
+    here = Path(__file__)
+    tables = json.loads(here.with_name('er_world.json').read_text('utf-8'))
+    tables['graces'] = json.loads(GRACES.read_text('utf-8'))
+    return tables
+
+
+def world(data, flags):
+    """What is on in this save right now. flags: where the character's event flags start."""
+    t = world_tables()
+    on = lambda byte, bit: bool(data[flags + byte] >> bit & 1)
+    return {'bosses': [[name, region, on(*f[0])] for name, region, f in t['bosses']],
+            'graces': [[name, on(byte, bit)] for name, byte, bit in t['graces']],
+            'colosseums': [[name, on(byte, bit)] for name, byte, bit in t['colosseums']],
+            'pools': [sum(on(*p) for p in t['pools']), len(t['pools'])]}
+
+
+def _set_world(out, flags, changes):
+    """changes: [[kind, index, on]]. For a boss, on means beaten."""
+    t = world_tables()
+    for change in changes:
+        if not (isinstance(change, list) and len(change) == 3 and type(change[1]) is int and type(change[2]) is bool
+                and change[0] in ('boss', 'grace', 'colosseum', 'pools')):
+            raise ValueError('That change is not one this app makes.')
+        kind, i, on = change
+        if not 0 <= i < (1 if kind == 'pools' else len(t[kind + ('es' if kind == 'boss' else 's')])):
+            raise ValueError('That change is not one this app makes.')
+        if kind == 'boss':
+            listed = t['bosses'][i][2]
+            places = listed[:1] if on else listed  # beating sets only the defeat; reviving clears all that went with it
+        elif kind == 'pools':
+            places = t['pools']
+        else:
+            places = [t[kind + 's'][i][1:]]
+        for byte, bit in places:
+            out[flags + byte] = out[flags + byte] & ~(1 << bit) | on << bit
+
+
+def edit(data, name, runes=None, stats=None, map=False, add=None, quests=None, world=None):
     """A copy of the save with that character's held runes and/or attributes changed; nothing else is touched.
     stats: {attribute: 1..99} for any of STATS. The level follows the attributes, as the game counts it."""
     if runes is not None and (type(runes) is not int or not 0 <= runes <= MAX_RUNES):
@@ -190,4 +229,8 @@ def edit(data, name, runes=None, stats=None, map=False, add=None, quests=None):
             result = er_unlock.unlock_map(result, name)
         if add:
             result = er_unlock.add_items(result, name, add)
+    if world:  # last, so a grace switched off here stays off even with the map unlock
+        out = bytearray(result)
+        _set_world(out, [c for c in characters(result) if c['name'] == name][0]['flags'], world)
+        result = bytes(out)
     return result
