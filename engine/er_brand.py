@@ -9,7 +9,7 @@ from pathlib import Path
 
 NAME = 'Gracekeeper'
 PAIRING = NAME + ' Pairing'
-AGENT = NAME + '/1.0 (+https://github.com/jae-ux/erdtree-garage)'
+AGENT = NAME + '/1.0 (+https://github.com/jae-ux/gracekeeper)'
 
 
 def clean(text):
