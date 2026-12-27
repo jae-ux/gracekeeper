@@ -25,6 +25,7 @@ label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick
 .pic{width:48px;height:48px;object-fit:contain;flex:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{display:flex;align-items:center;gap:8px}
 .search{width:100%;margin-bottom:10px}.item button{margin-left:auto}.item input{width:70px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{padding:5px 12px}.entry{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.entry details{flex:1}.entry summary{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px}.entry button{padding:5px 10px;font-size:13px}.waiting{position:sticky;top:0;z-index:1}.waiting .need{max-height:60px;overflow:auto}
+progress{display:block;width:100%;height:10px;accent-color:var(--gold);margin:8px 0}
 </style></head><body>
 <header><h1>Erdtree Garage</h1><span id="status" role="status">Not connected</span></header>
 <main><nav id="nav" aria-label="Sections"></nav><section id="view"></section></main>
@@ -64,7 +65,8 @@ function sendAll(){const c=guide&&guide.save;if(!c||!changed())return;const stat
 const sendButton=()=>el('button',{className:'gold',textContent:'Send changes to PS5',onclick:sendAll});
 let catalog=null,query='',cat='Weapons',shown=60,more=null;
 const loadCatalog=()=>fetch('/catalog',{headers:{'X-Token':token}}).then(r=>r.json()).then(x=>{catalog=x;draw()});
-const CATS=['Weapons','Shields','Armor','Talismans','Sorceries','Incantations','Upgrades'];
+const CATS=['Weapons','Shields','Armor','Talismans','Sorceries','Incantations','Spirit Ashes','Crystal Tears','Consumables','Materials','Upgrades'];
+const STACKS=['Upgrades','Consumables','Materials'];
 const cap=k=>k[0].toUpperCase()+k.slice(1);
 const owned=i=>{const c=guide&&guide.save;return!!c&&c.items.some(x=>x.name===i.game||x.name.startsWith(i.game+' +'))};
 function detail(i){
@@ -78,7 +80,7 @@ function detail(i){
   ...(!i.t&&!curated?[line('need','No stats on file for this one.')]:[])];
 }
 function entry(i){
- const at=draft.add.findIndex(x=>x.kind===i.kind&&x.id===i.id),got=owned(i),stack=i.cat==='Upgrades';
+ const at=draft.add.findIndex(x=>x.kind===i.kind&&x.id===i.id),got=owned(i),stack=STACKS.includes(i.cat);
  const button=el('button',{disabled:!guide||!guide.save,textContent:at>=0?'Undo':got&&!stack?'Found':'Mark as found',onclick:()=>{
   if(at>=0)draft.add.splice(at,1);else if(draft.add.length<100)draft.add.push({kind:i.kind,id:i.id,name:i.name,count:stack?10:1});draw()}});
  if(got&&!stack&&at<0)button.disabled=true;
@@ -94,6 +96,16 @@ function results(box){
  box.replaceChildren(...all.slice(0,shown).map(entry),end);
  if(all.length>shown){more=new IntersectionObserver(e=>{if(e[0].isIntersecting){shown+=60;results(box)}},{rootMargin:'600px'});more.observe(end)}
  paint();loadPics();
+}
+// how far along a download or send is, judged by the newest thing the log says
+const STAGES=[[/Looking for your PS5/,10],[/Pairing:/,15],[/^Paired/,20],[/Found Elden Ring/,55],[/Locking /,25],[/sent to GarlicSaves/,30],[/^queued/,35],[/^running/,45],[/Unlocking \d+/,70],[/Now on the PS5/,65],[/PS5 connected/,80],[/Your files are in/,100]];
+function progress(){
+ let pct=3;
+ for(const m of state.log){const f=m.match(/file (\d+) of (\d+)/i);if(f){pct=Math.max(pct,80+Math.round(18*f[1]/f[2]));continue}
+  for(const[re,p]of STAGES)if(re.test(m))pct=Math.max(pct,p)}
+ if(state.status==='done')pct=100;
+ const note=state.question?'Waiting for you':state.status==='done'?'Done':state.status==='error'?'Stopped':state.log[state.log.length-1]||'Starting...';
+ return el('div',{className:'card'},el('strong',{textContent:pct+'%'}),el('progress',{max:100,value:pct}),line('need',note));
 }
 const send=edits=>{tab='Connect';post('/send',{edits}).then(draw)};
 function editor(title,note,...fields){
@@ -157,6 +169,7 @@ const pages={
   out.push(el('button',{className:'gold',disabled:busy,textContent:busy?'Working...':'Get my save',onclick:()=>post('/start')}));
   out.push(el('p',{},el('button',{disabled:busy,textContent:'Send back unchanged (test this first)',onclick:()=>post('/send',{edits:null})})));
   out.push(el('p',{},el('button',{textContent:'Put my save on my Desktop',onclick:e=>fetch('/savecopy',{method:'POST',headers:{'X-Token':token}}).then(r=>e.target.textContent=r.ok?'Done: elden-save.zip is on your Desktop':r.status===404?'No save yet. Press Get my save first.':'Could not write to your Desktop')})));
+  if(state.status!=='idle')out.push(progress());
   if(state.code)out.push(el('div',{className:'card'},el('div',{textContent:'Sign in to GarlicSaves with this code'}),el('div',{className:'code',textContent:state.code.code}),
     el('a',{href:/^https:\/\/garlicsaves\.com\//.test(state.code.link)?state.code.link:'https://garlicsaves.com',target:'_blank',rel:'noopener',textContent:'Open GarlicSaves'})));
   if(state.question)out.push(el('div',{className:'card'},el('p',{textContent:state.question.text}),

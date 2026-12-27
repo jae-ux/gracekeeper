@@ -33,6 +33,12 @@ for name in ('weapons', 'shields', 'armors', 'talismans', 'sorceries', 'incantat
                 needs[word] = r['amount']
         found[key(x['name'])] = {'t': lines, **({'r': needs} if needs else {})}
 
+for name in ('spirits', 'items'):
+    for x in load(name):
+        lines = ['%s: %s' % (label, x[field]) for label, field in (('Effect', 'effect'), ('FP cost', 'fpCost'), ('HP cost', 'hpCost'))
+                 if x.get(field) not in (None, '', '0')]
+        found.setdefault(key(x['name']), {'t': lines})
+
 # bosses that drop an item, or whose remembrance buys it
 BOSS = {}
 for b in load('bosses'):

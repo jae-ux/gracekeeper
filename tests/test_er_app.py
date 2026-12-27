@@ -168,7 +168,7 @@ def test_only_listed_items_can_be_added():
     import er_unlock
     import pytest
     names = {x['name'] for x in er_unlock.catalog()}
-    assert 'Moonveil' in names and 'Smithing Stone [1]' in names and 'Stonesword Key' not in names
+    assert 'Moonveil' in names and 'Smithing Stone [1]' in names and 'Academy Glintstone Key' not in names
     with pytest.raises(ValueError):
         er_unlock.add_items(b'', 'Ann', [{'kind': 'g', 'id': 8109, 'count': 1}])
 
@@ -176,7 +176,15 @@ def test_only_listed_items_can_be_added():
 def test_gear_catalog_has_every_tab_and_boss_warnings():
     import er_unlock
     cat = {x['name']: x for x in er_unlock.catalog()}
-    assert {x['cat'] for x in cat.values()} == {'Weapons', 'Shields', 'Armor', 'Talismans', 'Sorceries', 'Incantations', 'Upgrades'}
+    assert {x['cat'] for x in cat.values()} >= {'Weapons', 'Shields', 'Armor', 'Talismans', 'Sorceries', 'Incantations', 'Upgrades'}
     assert cat['Comet Azur']['cat'] == 'Sorceries' and cat['Catch Flame']['cat'] == 'Incantations'
     assert cat['Moonveil']['r']['intelligence'] == 23 and 'Magma Wyrm' in cat['Moonveil']['boss']
     assert cat['Blasphemous Blade']['boss'] == 'Rykard'
+
+
+def test_extra_item_groups():
+    import er_unlock
+    cat = {x['name']: x['cat'] for x in er_unlock.catalog()}
+    assert cat['Black Knife Tiche'] == 'Spirit Ashes' and cat['Golden Seed'] == 'Upgrades'
+    assert cat['Blood Grease'] == 'Consumables' and cat['Mushroom'] == 'Materials'
+    assert cat['Faith-knot Crystal Tear'] == 'Crystal Tears' and 'Fire Pot' not in cat

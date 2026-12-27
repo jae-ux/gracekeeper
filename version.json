@@ -1,19 +1,19 @@
 {
- "version": 5,
+ "version": 6,
  "files": {
   "ER-SAVE-EDITOR-LICENSE.txt": "249b6ba67172fdf76ea07854e98a096383036d97d2e9fabed278fd47679a81fd",
-  "er_app.html": "1f62cf1d96f24e248ee06dcd00effdaeb3da8bacb1b7c599ca12296361821a71",
+  "er_app.html": "190147ed1d3463ea34b2d7db65d77464be9be17ccd97f52ffeeca19663a255bd",
   "er_app.py": "795a434c3508c729b001baf1a19beb76a59f58ec777b1a35a5bc993296ccf7e3",
   "er_graces.json": "3c0bb57550170769eb19c8946797cb4e5680671f33302952ccec728aa60d7c52",
   "er_guide.py": "1cc915f0b884bc3f61f25bced31f72a35892aea3a84aaacf088f7700bd87d9c0",
-  "er_info.json": "ccecb52a2e7f0c44c138aa3dfbacb731b44c162ddb67f229f0db711b2a8dcea5",
+  "er_info.json": "9f8f653376fbc2ea0f4fd0c84939d2ae1798153ba3892aba5daf856fc2c09d60",
   "er_items.json": "3aa0f7b65300285c5d9d5cbbe1db6b9a855af8fd79b75bb38d185767a6b8f923",
   "er_map.json": "d664865ab8bd00fd79023658b267fd29053739593c0f77ef7cb8c0be04a50327",
   "er_pull.py": "df81291793be42007e98cba1c4abea2f5e9b747d273b59b6a2407d087bc853fe",
   "er_read.py": "6a7792c4f2c45098c50842a6957690fec3369dccf6c683bdd0cdbfae0db671cd",
   "er_send.py": "2e82be8f9cfeee9a9c9e353b3c4d97ad21b17a723cf39f299d250fe20374c91c",
   "er_titles.py": "2d84880534ff036a5cb933903548b33bdf1d578fd3b55caefcfc46267bf18461",
-  "er_unlock.py": "76ac213d3005e7bc5b44ad2b34e55fa6aadb950a7c50e76ccfd435131acedb0d",
+  "er_unlock.py": "351aac81a7714dae9c03e4f9c72e31156add3fce16ee3f7d7d08ee7c74074776",
   "er_update.py": "2723ca8b11c207bd2e05589a3e26911142c7bf87f64319faba3e444e8ce05542",
   "er_worker.py": "f9a953ad42648cc6b64b2192f1661577bab91300b017ceea9e2ac6848b70d1a6"
  }
