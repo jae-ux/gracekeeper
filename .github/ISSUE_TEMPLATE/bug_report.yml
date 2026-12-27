@@ -1,0 +1,27 @@
+name: Bug report
+description: Something broke or did the wrong thing
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Don't attach your save file or anything with passwords, codes or keys. This page is public.
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you press, what did you expect and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Computer
+      options: [Mac, Windows]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: PS5 system software version
+  - type: textarea
+    attributes:
+      label: Error message
+      description: Copy the text from the app, or add a screenshot. Remove your PSN name first.

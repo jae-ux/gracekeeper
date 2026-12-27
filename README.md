@@ -55,6 +55,10 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 
 **Quest progress (experimental).** On the Quests tab you can have your ticks written into the save. It only marks talking steps, never gives quest items or beats bosses, is not tested in game and can break a questline. Back up first.
 
+## Found a bug?
+
+[Report it here](https://github.com/jae-ux/gracekeeper/issues/new?template=bug_report.yml). You need a free GitHub account.
+
 ## Credits
 
 - [Save Garage](https://github.com/NotHGM/save-garage) by [NotHGM](https://github.com/NotHGM). If you like this, [support the original](https://savegarage.dev/support).
