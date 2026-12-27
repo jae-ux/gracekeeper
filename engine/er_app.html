@@ -213,7 +213,7 @@ const pages={
      return tick(q+'.'+s,text,pic(STEP_PICS[q+'.'+s],'face'),...(draft.quests?[line('need',guide.writable.includes(q+'.'+s)?'Goes into your save':'Only tracked here, do it in game')]:[]),...(m.length?[line('warn','First: '+m.join(', '))]:[]),...(warning?[line('need',warning)]:[]))}))})]},
 
  Connect(){
-  const out=[el('h2',{textContent:'Get your save'}),hero('Site of Grace'),el('p',{textContent:'Pulls your Elden Ring save off the PS5 and unlocks it. Nothing gets sent back, and you delete nothing. Your save is uploaded to GarlicSaves to be unlocked.'})];
+  const out=[el('h2',{textContent:'Get your save'}),hero('Site of Grace'),el('p',{textContent:'Pulls your Elden Ring save off the PS5 and unlocks it. Nothing gets sent back, and you delete nothing. A backup is saved on this computer every time the app connects to your PS5. Your save is uploaded to GarlicSaves to be unlocked.'})];
   const busy=state.status==='running';
   out.push(el('button',{className:'gold',disabled:busy,textContent:busy?'Working...':'Get my save',onclick:()=>post('/start')}));
   out.push(el('p',{},el('button',{disabled:busy,textContent:'Send back unchanged (test this first)',onclick:()=>post('/send',{edits:null})})));

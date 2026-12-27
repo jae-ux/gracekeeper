@@ -13,7 +13,8 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 ## Features
 
 - See your level, stats, runes, inventory, graces and bosses beaten
-- Keep named backups, copy them to your Desktop or put one back
+- Backs up your save automatically every time it connects to your PS5
+- Name your backups, copy them to your Desktop or put one back
 - Add weapons, armor, talismans, spells, spirit ashes, buffs, flask upgrades, materials and more
 - Set your runes and stats
 - Reveal the map and unlock open-world graces

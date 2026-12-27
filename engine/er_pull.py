@@ -43,8 +43,9 @@ def sign_in(app, ui):
         raise SystemExit('GarlicSaves sign-in failed: %s' % app.SIGNIN['error'])
 
 
-def run(ui, wanted=None):
-    """The whole pull. ui: say(text), code(link, code), ask(question, choices) -> str. Returns the result lines."""
+def run(ui, wanted=None, console=None):
+    """The whole pull. ui: say(text), code(link, code), ask(question, choices) -> str. Returns the result lines.
+    console: the PS5 already picked, so it isn't looked for twice."""
     import app
     import er_brand
     er_brand.apply(app)
@@ -53,8 +54,9 @@ def run(ui, wanted=None):
     sign_in(app, ui)
     if not app.backend_reachable():
         raise SystemExit("Can't reach GarlicSaves. Try again later.")
-    ui.say('Looking for your PS5 (keep it on, same network)...')
-    consoles = app.discover()
+    if not console:
+        ui.say('Looking for your PS5 (keep it on, same network)...')
+    consoles = [console] if console else app.discover()
     if not consoles:
         raise SystemExit('No PS5 found. Check it is on and on the same network.')
     index = 0

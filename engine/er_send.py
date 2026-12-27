@@ -139,6 +139,33 @@ def upload(app, ui, sess, owner, title, entry, name):
                          % json.dumps(job.get('error')))
 
 
+NO_BACKUP = 'Send without a new backup'
+
+
+def back_up(app, ui, console):
+    """Download what is on the PS5 right now, so there is a copy from before anything is replaced.
+    The new download is also the one edits apply to. A half-finished one is removed, so it is never sent."""
+    sessions = lambda: {p for p in (app.console_dir() / 'er').glob('*') if p.is_dir()}
+    before = sessions()
+    ui.say('Backing up what is on your PS5 first...')
+    try:
+        er_pull.run(ui, console=console)
+    except (Exception, SystemExit) as exc:
+        ui.say(str(getattr(exc, 'code', None) or exc))
+    good = False
+    for sess in sessions() - before:
+        try:
+            describe(sess)
+            label(sess)
+            good = True
+        except (SystemExit, OSError, ValueError, IndexError, sqlite3.Error):
+            shutil.rmtree(sess, ignore_errors=True)
+    if good:
+        ui.say('Backup saved on this computer. It is in Saves.')
+    elif ui.ask('Could not back up your PS5 save (there may not be one on it). Send anyway?', [STOP, NO_BACKUP]) != NO_BACKUP:
+        raise SystemExit('Cancelled. Nothing was sent.')
+
+
 def run(ui, edits=None, restore=False, which=None):
     """edits: None to send the save back as it was downloaded, else {'name', 'runes', 'stats'} for er_read.edit.
     restore: ask which backup, and send that one as it was downloaded."""
@@ -161,6 +188,7 @@ def run(ui, edits=None, restore=False, which=None):
     app._select_console(consoles[index])
     if not app.STATE['paired']:
         raise SystemExit('This PS5 is not paired any more. Press Get my save to pair it. Nothing was sent.')
+    back_up(app, ui, consoles[index])
     chosen = None
     if restore:
         saved = dict(backups(app.console_dir()))

@@ -1,3 +1,5 @@
+import pytest
+from types import SimpleNamespace
 import json, threading, time, urllib.request, urllib.error
 import er_app
 
@@ -226,3 +228,19 @@ def test_world_tables_are_in_range():
     places = [p for b in t['bosses'] for p in b[2]] + t['pools'] + [g[1:] for g in t['graces'] + t['colosseums']]
     assert len(t['bosses']) > 200 and len(t['colosseums']) == 3
     assert all(0 <= byte < er_read.EVENT_FLAGS_SIZE and 0 <= bit < 8 for byte, bit in places)
+
+
+def test_backup_before_sending_drops_a_half_download_and_asks(tmp_path, monkeypatch):
+    import er_pull
+    import er_send
+    app = SimpleNamespace(console_dir=lambda: tmp_path)
+    (tmp_path / 'er' / '20260101-000000').mkdir(parents=True)
+
+    def broken(ui, console=None):
+        (tmp_path / 'er' / '20260102-000000' / 'lib').mkdir(parents=True)
+        raise SystemExit('Download failed')
+    monkeypatch.setattr(er_pull, 'run', broken)
+    with pytest.raises(SystemExit, match='Nothing was sent'):
+        er_send.back_up(app, SimpleNamespace(say=lambda t: None, ask=lambda q, c: er_send.STOP), {})
+    assert [p.name for p in (tmp_path / 'er').iterdir()] == ['20260101-000000']
+    er_send.back_up(app, SimpleNamespace(say=lambda t: None, ask=lambda q, c: er_send.NO_BACKUP), {})
