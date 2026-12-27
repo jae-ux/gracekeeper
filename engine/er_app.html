@@ -24,6 +24,7 @@ label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick
 @media(max-width:640px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border:0}}
 .pic{width:48px;height:48px;object-fit:contain;flex:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{display:flex;align-items:center;gap:8px}
 .search{width:100%;margin-bottom:10px}.item button{margin-left:auto}.item input{width:70px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{padding:5px 12px}.entry{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0}.entry details{flex:1}.entry summary{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px}.entry button{padding:5px 10px;font-size:13px}.waiting{position:sticky;top:0;z-index:1}.waiting .need{max-height:60px;overflow:auto}
 </style></head><body>
 <header><h1>Erdtree Garage</h1><span id="status" role="status">Not connected</span></header>
 <main><nav id="nav" aria-label="Sections"></nav><section id="view"></section></main>
@@ -61,13 +62,37 @@ const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==nul
 function sendAll(){const c=guide&&guide.save;if(!c||!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));
  send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats,map:draft.map,add:draft.add.map(({kind,id,count})=>({kind,id,count}))})}
 const sendButton=()=>el('button',{className:'gold',textContent:'Send changes to PS5',onclick:sendAll});
-let catalog=null,query='';
+let catalog=null,query='',cat='Weapons',shown=60,more=null;
 const loadCatalog=()=>fetch('/catalog',{headers:{'X-Token':token}}).then(r=>r.json()).then(x=>{catalog=x;draw()});
+const CATS=['Weapons','Shields','Armor','Talismans','Sorceries','Incantations','Upgrades'];
+const cap=k=>k[0].toUpperCase()+k.slice(1);
+const owned=i=>{const c=guide&&guide.save;return!!c&&c.items.some(x=>x.name===i.game||x.name.startsWith(i.game+' +'))};
+function detail(i){
+ const c=guide&&guide.save,need=Object.entries(i.r||{});
+ const short=c?need.filter(([k,v])=>c.stats[k]<v):[];
+ const curated=guide&&guide.gear.find(g=>g[1]===i.name);
+ return[...(i.boss?[line('warn','Normally you have to beat: '+i.boss)]:[]),
+  ...(need.length?[line(short.length?'warn':'ready',(short.length?'You are too weak to use it well. Short by: '+short.map(([k,v])=>(v-c.stats[k])+' '+cap(k)).join(', '):c?'Your character can use this.':'')+'  (needs '+need.map(([k,v])=>cap(k)+' '+v).join(', ')+')')]:[]),
+  ...(i.t||[]).map(t=>line('need',t)),
+  ...(curated?[line('need','Where it is: '+curated[3]),...(curated[4]?[line('warn',curated[4])]:[])]:[]),
+  ...(!i.t&&!curated?[line('need','No stats on file for this one.')]:[])];
+}
+function entry(i){
+ const at=draft.add.findIndex(x=>x.kind===i.kind&&x.id===i.id),got=owned(i),stack=i.cat==='Upgrades';
+ const button=el('button',{disabled:!guide||!guide.save,textContent:at>=0?'Undo':got&&!stack?'Found':'Mark as found',onclick:()=>{
+  if(at>=0)draft.add.splice(at,1);else if(draft.add.length<100)draft.add.push({kind:i.kind,id:i.id,name:i.name,count:stack?10:1});draw()}});
+ if(got&&!stack&&at<0)button.disabled=true;
+ const d=el('details',{open:open.has('i.'+i.kind+i.id)},el('summary',{},pic(i.name),el('span',{textContent:i.name}),
+  ...(at>=0?[el('span',{className:'ready',textContent:'will be added'})]:[]),...(i.boss&&!got?[el('span',{className:'warn',textContent:'boss: '+i.boss})]:[])),...detail(i));
+ d.ontoggle=()=>d.open?open.add('i.'+i.kind+i.id):open.delete('i.'+i.kind+i.id);
+ return el('div',{className:'entry'},d,button);
+}
 function results(box){
- const q=query.trim().toLowerCase();
- const found=q.length<2?[]:catalog.filter(i=>i.name.toLowerCase().includes(q)).slice(0,24);
- box.replaceChildren(...found.map(i=>el('div',{className:'item'},pic(i.name),el('span',{textContent:i.name}),
-  el('button',{textContent:'Add',onclick:()=>{if(draft.add.length<40){draft.add.push({...i,count:i.kind==='g'?10:1});draw()}}}))));
+ const q=query.trim().toLowerCase(),all=catalog.filter(i=>i.cat===cat&&i.name.toLowerCase().includes(q));
+ if(more)more.disconnect();
+ const end=el('div',{className:'need',textContent:all.length>shown?'Loading more...':all.length?all.length+(all.length===1?' item':' items'):'Nothing matches.'});
+ box.replaceChildren(...all.slice(0,shown).map(entry),end);
+ if(all.length>shown){more=new IntersectionObserver(e=>{if(e[0].isIntersecting){shown+=60;results(box)}},{rootMargin:'600px'});more.observe(end)}
  paint();loadPics();
 }
 const send=edits=>{tab='Connect';post('/send',{edits}).then(draw)};
@@ -111,12 +136,14 @@ const pages={
    ...guide.areas.map(([name,needs,how])=>{const m=missing(needs);return el('div',{className:'card'},el('strong',{textContent:name}),
     line(m.length?'warn':'ready',m.length?'Still need: '+m.join(', '):needs.length?'Ready to go':'No single requirement'),line('need',how))})]},
  Gear(){
-  if(!guide)return[el('h2',{textContent:'Gear'})];
-  const label=id=>{if(guide.flags[id])return guide.flags[id];const[q,s]=id.split('.');const quest=guide.quests.find(x=>x[0]===q);return quest[1]+': '+quest[2].find(x=>x[0]===s)[1]};
-  return[el('h2',{textContent:'Gear'}),el('p',{textContent:'Open an item to see what is left to do. Ticks count everywhere.'}),fromSave(),
-   ...guide.gear.map(([g,name,needs,how,warning])=>{const got=has('gear.'+g),left=needs.filter(n=>!has(n)).length;
-    return fold('gear.'+g,name+(got?'  (got it)':left?'  ('+left+' to do)':'  (go get it)'),
-     pic(name),...(warning?[line('warn',warning)]:[]),...needs.map(n=>tick(n,label(n))),line('need',how),tick('gear.'+g,'I got it'))})]},
+  if(!guide||!catalog){if(!catalog)loadCatalog();return[el('h2',{textContent:'Gear'}),line('need','Loading...')]}
+  const box=el('div');
+  const search=el('input',{placeholder:'Search '+cat.toLowerCase()+'...',value:query,className:'search',oninput:e=>{query=e.target.value;shown=60;results(box)}});
+  const tabs=el('div',{className:'tabs'},...CATS.map(n=>{const t=el('button',{textContent:n,onclick:()=>{cat=n;query='';shown=60;draw()}});if(n===cat)t.className='gold';return t}));
+  results(box);
+  const waiting=draft.add.length?el('div',{className:'card waiting'},el('strong',{textContent:draft.add.length+' going into your save'}),line('need',draft.add.map(i=>i.name).join(', ')),sendButton()):'';
+  return[el('h2',{textContent:'Gear'}),el('p',{textContent:'Tap a name to see what it does. Mark as found adds it to your save when you send. Untested on a PS5; weapons come in at +0.'}),
+   fromSave(),waiting,tabs,search,box]},
  Quests(){
   if(!guide)return[el('h2',{textContent:'Questlines'})];
   return[el('h2',{textContent:'Questlines'}),el('p',{textContent:'Spoilers inside. Tick steps as you do them.'}),fromSave(),
@@ -147,18 +174,6 @@ const pages={
    line('need','Restoring replaces what is on your PS5, so back up first if you want to keep your current progress.')]},
  Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v}),c=>el('button',{textContent:'Max runes',onclick:()=>{draft.runes=999999999;draw()}})),
  Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
- 'Add items'(){
-  const c=guide&&guide.save;
-  if(!c)return[el('h2',{textContent:'Add items'}),line('need','Get your save on the Connect tab first.')];
-  if(!catalog){loadCatalog();return[el('h2',{textContent:'Add items'}),line('need','Loading...')]}
-  const box=el('div',{className:'grid'});
-  const search=el('input',{placeholder:'Search weapons, armor, talismans, stones...',value:query,className:'search',oninput:e=>{query=e.target.value;results(box)}});
-  const picked=draft.add.map((i,n)=>el('div',{className:'item'},pic(i.name),el('span',{textContent:i.name}),
-   ...(i.kind==='g'?[el('input',{type:'number',min:1,max:99,value:i.count,oninput:e=>{i.count=Math.min(99,Math.max(1,Number(e.target.value)||1))}})]:[]),
-   el('button',{textContent:'Remove',onclick:()=>{draft.add.splice(n,1);draw()}})));
-  results(box);
-  return[el('h2',{textContent:'Add items'}),el('p',{textContent:'Untested on a PS5. Weapons come in at +0.'}),search,box,
-   ...(picked.length?[el('div',{className:'card'},el('strong',{textContent:'Going into your save'}),...picked),sendButton()]:[])]},
  Map(){
   return[el('h2',{textContent:'Map unlock'}),el('p',{textContent:'Reveals the map and lights the open-world sites of grace. Castles, the capital, late-game and underground graces stay locked. Untested on a PS5.'}),
    el('label',{className:'tick'},el('input',{type:'checkbox',checked:draft.map,onchange:e=>{draft.map=e.target.checked}}),el('span',{textContent:'Unlock the map'})),

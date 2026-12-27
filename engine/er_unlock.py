@@ -19,15 +19,35 @@ GOODS = re.compile(r'(Somber )?(Ancient Dragon )?Smithing Stone( \[\d\])?|Somber
                    r'Great (Grave|Ghost) Glovewort')
 
 
+SPELL = re.compile(r'\[(Sorcery|Incantation)\] (.+)')
+INFO = Path(__file__).with_name('er_info.json')
+
+
 def catalog():
-    """[{'kind', 'id', 'name'}] of everything that can be added."""
+    """[{'kind', 'id', 'name', 'game', 'cat'}] of everything that can be added, plus stats from er_info.json."""
     names = json.loads(er_read.ITEMS.read_text('utf-8'))
-    out = [{'kind': 'w', 'id': int(i), 'name': n} for i, n in names['w'].items()
-           if 1000000 <= int(i) < 50000000 and int(i) % 10000 == 0 and n != 'Unarmed']
-    out += [{'kind': 'a', 'id': int(i), 'name': n} for i, n in names['a'].items()
-            if int(i) >= 40000 and n not in ('Head', 'Body', 'Arms', 'Legs')]
-    out += [{'kind': 't', 'id': int(i), 'name': n} for i, n in names['t'].items()]
-    out += [{'kind': 'g', 'id': int(i), 'name': n} for i, n in names['g'].items() if GOODS.fullmatch(n)]
+    info = json.loads(INFO.read_text('utf-8')) if INFO.exists() else {}
+    out = []
+
+    def put(kind, ident, name, cat, game=None):
+        out.append({'kind': kind, 'id': int(ident), 'name': name, 'game': game or name, 'cat': cat,
+                    **info.get(name, {})})
+
+    for i, n in names['w'].items():
+        if 1000000 <= int(i) < 50000000 and int(i) % 10000 == 0 and n != 'Unarmed':
+            put('w', i, n, 'Shields' if 30000000 <= int(i) < 33000000 else 'Weapons')
+    for i, n in names['a'].items():
+        if int(i) >= 40000 and n not in ('Head', 'Body', 'Arms', 'Legs'):
+            put('a', i, n, 'Armor')
+    for i, n in names['t'].items():
+        put('t', i, n, 'Talismans')
+    for i, n in names['g'].items():
+        spell = SPELL.fullmatch(n)
+        if spell and 4000 <= int(i) < 8000:
+            put('g', i, spell[2].replace('O- Flame!', 'O, Flame!'),
+                'Sorceries' if spell[1] == 'Sorcery' else 'Incantations', n)
+        elif GOODS.fullmatch(n):
+            put('g', i, n, 'Upgrades')
     return sorted(out, key=lambda x: x['name'])
 
 
@@ -115,7 +135,7 @@ def _remember(data, name, ident):
 
 def add_items(data, name, add):
     """add: [{'kind': 'w'|'a'|'t'|'g', 'id', 'count'}], each from catalog()."""
-    allowed = {(x['kind'], x['id']) for x in catalog()}
+    allowed = {(x['kind'], x['id']): x['cat'] for x in catalog()}
     for item in add:
         kind, ident, count = item.get('kind'), item.get('id'), item.get('count', 1)
         if (kind, ident) not in allowed or type(count) is not int or not 1 <= count <= 99:
@@ -126,6 +146,7 @@ def add_items(data, name, add):
             if kind == 'w':
                 data = _remember(data, name, ident)
         else:
-            data = _hold(data, name, HANDLE[kind] | ident, count if kind == 'g' else 1, 99 if kind == 'g' else 1)
+            cap = 99 if allowed[kind, ident] == 'Upgrades' else 1       # one of each talisman and spell
+            data = _hold(data, name, HANDLE[kind] | ident, min(count, cap), cap)
     _who(data, name)                                   # the save must still read back as this character
     return data
