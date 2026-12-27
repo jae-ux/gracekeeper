@@ -17,6 +17,16 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 No arrows, Ashes of War or throwing pots. PS5 only.
 
+## Screenshots
+
+| My Save | Gear |
+|---|---|
+| ![Your stats and items](screenshots/my-save.png) | ![Gear, spells and items](screenshots/gear.png) |
+| **Quests** | **Locked areas** |
+| ![Questlines](screenshots/quests.png) | ![What each area needs](screenshots/areas.png) |
+| **Map unlock** | **Runes** |
+| ![Map unlock](screenshots/map.png) | ![Set your runes](screenshots/runes.png) |
+
 ## Read this first
 
 - Play offline. Set System > Network > Launch setting to Play Offline. An edited save can get you banned online.
