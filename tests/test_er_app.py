@@ -210,3 +210,11 @@ def test_messages_use_this_apps_name_but_keep_the_original_authors_credit():
     assert er_brand.clean('pick Save Garage Pairing') == 'pick Gracekeeper Pairing'
     for kept in ("Save Garage's backup service is busy", 'Based on Save Garage by NotHGM'):
         assert er_brand.clean(kept) == kept
+
+
+def test_quest_steps_that_write_are_real_steps():
+    import er_guide
+    import er_read
+    steps = er_read.quest_steps()
+    assert steps and set(steps) <= set(er_guide.STEP_IDS)
+    assert all(v in (0, 1) and 0 <= bit < 8 and 0 <= byte < er_read.EVENT_FLAGS_SIZE for f in steps.values() for byte, bit, v in f)

@@ -138,7 +138,12 @@ def characters(data):
 MAX_RUNES = 999999999
 
 
-def edit(data, name, runes=None, stats=None, map=False, add=None):
+def quest_steps():
+    """{step id: [[byte, bit, value]]}, in quest order. Only these steps can be written into a save."""
+    return json.loads(Path(__file__).with_name('er_quests.json').read_text('utf-8'))
+
+
+def edit(data, name, runes=None, stats=None, map=False, add=None, quests=None):
     """A copy of the save with that character's held runes and/or attributes changed; nothing else is touched.
     stats: {attribute: 1..99} for any of STATS. The level follows the attributes, as the game counts it."""
     if runes is not None and (type(runes) is not int or not 0 <= runes <= MAX_RUNES):
@@ -169,6 +174,15 @@ def edit(data, name, runes=None, stats=None, map=False, add=None):
             if struct.unpack_from('<I', out, i + 0x22)[0] == old:
                 struct.pack_into('<I', out, i + 0x22, level)
             i = out.find(label, i + 2)
+    if quests:
+        known = quest_steps()
+        if not set(quests) <= set(known):
+            raise ValueError('That quest step cannot be written into a save.')
+        flags = found[0]['flags']
+        for step in known:  # quest order, so a later step wins over an earlier one
+            if step in quests:
+                for byte, bit, value in known[step]:
+                    out[flags + byte] = out[flags + byte] & ~(1 << bit) | value << bit
     result = bytes(out)
     if map or add:
         import er_unlock

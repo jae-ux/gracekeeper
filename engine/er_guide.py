@@ -224,5 +224,5 @@ def tick(item, on):
 
 def guide():
     character, problem = from_save()
-    return {'flags': FLAGS, 'areas': AREAS, 'quests': QUESTS, 'gear': GEAR, 'done': done(), 'save': character,
+    return {'writable': list(er_read.quest_steps()), 'flags': FLAGS, 'areas': AREAS, 'quests': QUESTS, 'gear': GEAR, 'done': done(), 'save': character,
             'saveProblem': problem}

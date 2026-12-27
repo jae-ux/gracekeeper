@@ -34,12 +34,15 @@ No arrows, Ashes of War or throwing pots. PS5 only.
    pick Gracekeeper and tick only User data.
 4. After you've played, press Get my save again before editing, or you'll lose that progress.
 
+**Quest progress (experimental).** On the Quests tab you can have your ticks written into the save. It only marks talking steps, never gives quest items or beats bosses, is not tested in game and can break a questline. Back up first.
+
 ## Credits
 
 - [Save Garage](https://github.com/NotHGM/save-garage) by [NotHGM](https://github.com/NotHGM). If you like this, [support the original](https://savegarage.dev/support).
 - [Everyone Save Garage builds on](https://github.com/NotHGM/save-garage/blob/main/CREDITS.md), including [gta6-save-editor](https://github.com/CoreyLyu76/gta6-save-editor) by CoreyLyu76 and [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) by earthonion
 - [GarlicSaves](https://garlicsaves.com) unlocks and locks the save
 - [ER-Save-Editor](https://github.com/ClayAmore/ER-Save-Editor) by ClayAmore for item layouts (MIT)
+- [er-save-manager](https://github.com/Hapfel1/er-save-manager) by Hapfel for quest progress flags (from its MIT-licensed version)
 - [eldenring-api](https://github.com/deliton/eldenring-api) by deliton for item stats (MIT)
 - [Elden Ring Wiki](https://eldenring.fandom.com) for item pictures, loaded while you use the app
 

@@ -57,12 +57,13 @@ const fromSave=()=>{const c=guide.save;
  if(guide.saveProblem)return line('warn','Could not read your save: '+guide.saveProblem);
  if(!c)return line('need','No save read yet. Get it on the Connect tab.');
  return fold('save','From your save: '+c.name+', level '+c.level,line('need','Boss wins and items tick themselves. Quest steps are still by hand.'),line('need','Sites of grace found: '+(c.graces.join(', ')||'none yet')))};
-const draft={runes:null,stats:{},map:false,add:[]};
+const draft={runes:null,stats:{},map:false,add:[],quests:false};
+const questTicks=()=>draft.quests&&guide?guide.writable.filter(has):[];
 const num=(label,current,min,max,keep)=>el('label',{className:'row'},label,el('input',{type:'number',min,max,value:keep.get()??current,oninput:e=>keep.set(e.target.value===''?null:Number(e.target.value))}));
-const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null)||draft.map||draft.add.length>0;
+const changed=()=>draft.runes!==null||Object.values(draft.stats).some(v=>v!==null)||draft.map||draft.add.length>0||questTicks().length>0;
 // every change made on any tab goes in one send, because each send starts from the last download
 function sendAll(){const c=guide&&guide.save;if(!c||!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));
- send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats,map:draft.map,add:draft.add.map(({kind,id,count})=>({kind,id,count}))})}
+ send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats,map:draft.map,add:draft.add.map(({kind,id,count})=>({kind,id,count})),quests:questTicks()})}
 const sendButton=()=>el('button',{className:'gold',textContent:'Send changes to PS5',onclick:sendAll});
 let catalog=null,query='',cat='Weapons',shown=60,more=null;
 const loadCatalog=()=>fetch('/catalog',{headers:{'X-Token':token}}).then(r=>r.json()).then(x=>{catalog=x;draw()});
@@ -187,9 +188,12 @@ const pages={
  Quests(){
   if(!guide)return[el('h2',{textContent:'Questlines'})];
   return[el('h2',{textContent:'Questlines'}),el('p',{textContent:'Spoilers inside. Tick steps as you do them.'}),fromSave(),
+   el('div',{className:'card'},el('label',{className:'tick'},el('input',{type:'checkbox',checked:draft.quests,onchange:e=>{draft.quests=e.target.checked;draw()}}),el('span',{textContent:'Count my ticks as progress in my save'})),
+    line('warn','Experimental and not tested in game. It can break a questline, so back up first.'),line('need','It only marks the talking parts. It never gives quest items or beats bosses, so do those yourself. Unticking later does not undo it.'),
+    ...(draft.quests?[line('need',questTicks().length?'Ticked steps that will be written: '+questTicks().length:'Tick a step marked "goes into your save" first.'),...(questTicks().length&&guide.save?[sendButton()]:[])]:[])),
    ...guide.quests.map(([q,name,steps])=>{const n=steps.filter(s=>has(q+'.'+s[0])).length;
     return fold(q,[pic(QUEST_PICS[q],'face'),el('span',{textContent:name+'  ('+n+'/'+steps.length+')'})],...steps.map(([s,text,needs,warning])=>{const m=missing(needs);
-     return tick(q+'.'+s,text,pic(STEP_PICS[q+'.'+s],'face'),...(m.length?[line('warn','First: '+m.join(', '))]:[]),...(warning?[line('need',warning)]:[]))}))})]},
+     return tick(q+'.'+s,text,pic(STEP_PICS[q+'.'+s],'face'),...(draft.quests?[line('need',guide.writable.includes(q+'.'+s)?'Goes into your save':'Only tracked here, do it in game')]:[]),...(m.length?[line('warn','First: '+m.join(', '))]:[]),...(warning?[line('need',warning)]:[]))}))})]},
 
  Connect(){
   const out=[el('h2',{textContent:'Get your save'}),hero('Site of Grace'),el('p',{textContent:'Pulls your Elden Ring save off the PS5 and unlocks it. Nothing gets sent back, and you delete nothing. Your save is uploaded to GarlicSaves to be unlocked.'})];
