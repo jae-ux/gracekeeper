@@ -1,4 +1,4 @@
-# Elden Ring Garage, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
+# Gracekeeper, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
 """Reveal the map and put items in a PS5 Elden Ring save.
 
 How an item is recorded follows ER-Save-Editor by ClayAmore

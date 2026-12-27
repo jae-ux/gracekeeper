@@ -7,9 +7,9 @@ int WINAPI wWinMain(HINSTANCE i, HINSTANCE p, PWSTR args, int show) {
     if (!GetModuleFileNameW(NULL, here, MAX_PATH)) return 1;
     *wcsrchr(here, L'\\') = 0;
     if (!GetEnvironmentVariableW(L"LOCALAPPDATA", data, MAX_PATH)) return 1;
-    wcscat(data, L"\\ErdtreeGarage");
+    wcscat(data, L"\\Gracekeeper");
     CreateDirectoryW(data, NULL);
-    swprintf(logfile, MAX_PATH, L"%ls\\ErdtreeGarage.log", data);
+    swprintf(logfile, MAX_PATH, L"%ls\\Gracekeeper.log", data);
     wcscat(data, L"\\data");
     CreateDirectoryW(data, NULL);
     SetEnvironmentVariableW(L"SAVEGARAGE_DATA", data);

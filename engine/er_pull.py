@@ -1,4 +1,4 @@
-# Elden Ring Garage, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
+# Gracekeeper, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
 """Step 1: pull the Elden Ring save off a PS5 and unlock it. Download only: nothing is sent to the PS5.
 
     python engine/er_pull.py [PPSAxxxxx]
@@ -46,6 +46,8 @@ def sign_in(app, ui):
 def run(ui, wanted=None):
     """The whole pull. ui: say(text), code(link, code), ask(question, choices) -> str. Returns the result lines."""
     import app
+    import er_brand
+    er_brand.apply(app)
     app.DATA.mkdir(parents=True, exist_ok=True)
     app.private_data_folder()
     sign_in(app, ui)
@@ -62,7 +64,7 @@ def run(ui, wanted=None):
     app._select_console(consoles[index])
     if not app.STATE['paired']:
         ui.say('Pairing: on the PS5 open Settings > System > System Software > Data Transfer and pick '
-              '"Save Garage Pairing". The PS5 saying it can\'t transfer is expected.')
+              '"Gracekeeper Pairing". The PS5 saying it can\'t transfer is expected.')
         app.job_pair()
         ui.say('Paired.')
     ui.ask('Save in Elden Ring, then go to the PS5 home screen.', ["I'm ready"])

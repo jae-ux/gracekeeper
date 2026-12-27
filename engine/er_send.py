@@ -1,5 +1,5 @@
-# Elden Ring Garage, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
-"""Send the pulled Elden Ring save back to the PS5, unchanged or with edits, through Save Garage's own send-back."""
+# Gracekeeper, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
+"""Send the pulled Elden Ring save back to the PS5, unchanged or with edits, through the engine's send-back."""
 import json
 import shutil
 import sqlite3
@@ -121,7 +121,7 @@ def upload(app, ui, sess, owner, title, entry, name):
         app.STATE.update(session=str(sess), user={'id': owner, 'name': name}, users=[{'id': owner, 'name': name}],
                          entryId=entry, title=title, slots=[], removedSaves=[], readyToUpload=True)
     app.start_job('upload', app.job_upload)
-    ui.say('Now on the PS5: Settings > System > System Software > Data Transfer > pick "Save Garage" (not the Pairing '
+    ui.say('Now on the PS5: Settings > System > System Software > Data Transfer > pick "Gracekeeper" (not the Pairing '
            'one) > Start Transfer. When it asks what to transfer, tick ONLY User data. Leave Console Settings unticked.')
     said = set()
     while True:
@@ -143,6 +143,8 @@ def run(ui, edits=None, restore=False, which=None):
     """edits: None to send the save back as it was downloaded, else {'name', 'runes', 'stats'} for er_read.edit.
     restore: ask which backup, and send that one as it was downloaded."""
     import app
+    import er_brand
+    er_brand.apply(app)
     app.DATA.mkdir(parents=True, exist_ok=True)
     app.private_data_folder()
     er_pull.sign_in(app, ui)

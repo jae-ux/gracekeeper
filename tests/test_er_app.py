@@ -200,3 +200,11 @@ def test_saves_library_only_accepts_real_save_ids(tmp_path, monkeypatch):
     assert er_library.rename('20260101-000000', ' Before Margit ')
     assert er_library._names()['20260101-000000'] == 'Before Margit'
     assert er_library.export('20260101-000000', tmp_path) == 'elden-save-20260101-000000.zip'
+
+
+def test_messages_use_this_apps_name_but_keep_the_original_authors_credit():
+    import er_brand
+    assert er_brand.clean('Save Garage is set to wait') == 'Gracekeeper is set to wait'
+    assert er_brand.clean('pick Save Garage Pairing') == 'pick Gracekeeper Pairing'
+    for kept in ("Save Garage's backup service is busy", 'Based on Save Garage by NotHGM'):
+        assert er_brand.clean(kept) == kept

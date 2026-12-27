@@ -29,9 +29,9 @@ No arrows, Ashes of War or throwing pots. PS5 only.
 1. Unzip the Gracekeeper folder and run Gracekeeper.exe. Windows will warn you because it isn't signed:
    More info > Run anyway. It hasn't been tested on a real PC yet. There's no Mac download yet.
 2. Go to Connect and press Get my save. The first time, on your PS5 open Settings > System > System Software >
-   Data Transfer and pick Save Garage Pairing.
+   Data Transfer and pick Gracekeeper Pairing.
 3. Make your changes and press Send changes to PS5. Delete the save on the PS5 when it asks, then in Data Transfer
-   pick Save Garage and tick only User data.
+   pick Gracekeeper and tick only User data.
 4. After you've played, press Get my save again before editing, or you'll lose that progress.
 
 ## Credits

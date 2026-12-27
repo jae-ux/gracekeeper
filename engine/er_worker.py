@@ -1,4 +1,4 @@
-# Elden Ring Garage, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
+# Gracekeeper, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
 """Download subprocess: download Elden Ring's saves from the PS5, then disconnect. Writes nothing to the console."""
 import json
 import sqlite3

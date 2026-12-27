@@ -1,4 +1,4 @@
-# Elden Ring Garage, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
+# Gracekeeper, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
 """The app screen: a page served to this computer only, driving er_pull.run."""
 import json
 import os
@@ -34,6 +34,7 @@ if __name__ == '__main__' and HERE != UPDATE and _version(UPDATE) > _version(HER
         for name in [m for m in sys.modules if m.startswith('er_')]:
             del sys.modules[name]
 
+import er_brand
 import er_guide
 import er_library
 import er_pull
@@ -64,7 +65,7 @@ class Session:
 
     def say(self, text):
         with self.lock:
-            self.state['log'].append(text)
+            self.state['log'].append(er_brand.clean(text))
             self.state['code'] = None
 
     def code(self, link, code):
@@ -96,7 +97,7 @@ class Session:
             try:
                 self.set(result=run(self), status='done')
             except BaseException as exc:        # SystemExit carries er_pull's plain messages
-                self.set(status='error', error=str(getattr(exc, 'code', None) or exc), code=None, question=None)
+                self.set(status='error', error=er_brand.clean(str(getattr(exc, 'code', None) or exc)), code=None, question=None)
         threading.Thread(target=work, daemon=True).start()
         return True
 

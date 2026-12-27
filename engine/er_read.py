@@ -1,4 +1,4 @@
-# Elden Ring Garage, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
+# Gracekeeper, a modified version of Save Garage by NotHGM. GNU GPL v3; see LICENSE and NOTICE.
 """Read a PS5 Elden Ring save (memory.dat). Changes nothing.
 
 The order and size of a character slot's fields, and the event flag positions, follow ER-Save-Editor by ClayAmore
