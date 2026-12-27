@@ -22,6 +22,7 @@ label.tick{display:flex;gap:10px;align-items:flex-start;padding:7px 0}label.tick
 .warn{color:#e59a62;font-size:13px}.need{color:var(--dim);font-size:13px}.ready{color:#8fbf7a}pre{white-space:pre-wrap;word-break:break-all;font-size:13px;margin:8px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}.row input{width:110px}
 @media(max-width:640px){main{grid-template-columns:1fr}nav{display:flex;overflow:auto;border:0}}
+.pic{width:48px;height:48px;object-fit:contain;flex:none}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.item{display:flex;align-items:center;gap:8px}
 </style></head><body>
 <header><h1>Erdtree Garage</h1><span id="status" role="status">Not connected</span></header>
 <main><nav id="nav" aria-label="Sections"></nav><section id="view"></section></main>
@@ -62,7 +63,33 @@ function editor(title,note,...fields){
  return[el('h2',{textContent:title}),el('p',{textContent:note}),el('div',{className:'card'},...fields.map(f=>f(c))),
   el('button',{className:'gold',textContent:'Send changes to PS5',onclick:()=>{if(!changed())return;const stats=Object.fromEntries(Object.entries(draft.stats).filter(([,v])=>v!==null));send({name:c.name,...(draft.runes!==null&&{runes:draft.runes}),stats})}})];
 }
+const pics={},asked=new Set();
+function paint(){document.querySelectorAll('img[data-pic]').forEach(i=>{const u=pics[i.dataset.pic];if(u){i.src=u;i.hidden=false}})}
+async function loadPics(){
+ const want=[...new Set([...document.querySelectorAll('img[data-pic]')].map(i=>i.dataset.pic))].filter(n=>!asked.has(n));
+ want.forEach(n=>asked.add(n));
+ for(let i=0;i<want.length;i+=40){const part=want.slice(i,i+40);
+  try{const q=(await(await fetch('https://eldenring.fandom.com/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=96&redirects=1&format=json&origin=*&titles='+encodeURIComponent(part.join('|')),{referrerPolicy:'no-referrer'})).json()).query;
+   const to={};[...(q.normalized||[]),...(q.redirects||[])].forEach(r=>to[r.from]=r.to);
+   const got={};Object.values(q.pages).forEach(p=>{if(p.thumbnail)got[p.title]=p.thumbnail.source});
+   part.forEach(n=>{let t=n;for(let k=0;k<3&&to[t];k++)t=to[t];if(got[t])pics[n]=got[t]});paint()}
+  catch(e){part.forEach(n=>asked.delete(n))}
+ }
+}
+const pic=name=>{const i=el('img',{className:'pic',alt:'',referrerPolicy:'no-referrer',hidden:!pics[name]});i.dataset.pic=name;if(pics[name])i.src=pics[name];return i};
 const pages={
+ 'My Save'(){
+  const c=guide&&guide.save;
+  if(!c)return[el('h2',{textContent:'My Save'}),line('need','Get your save on the Connect tab first.')];
+  const row=(a,b)=>el('div',{className:'row'},a,el('span',{textContent:b}));
+  const bosses=['rennala','radahn','morgott','firegiant','rykard','mohg'].filter(has).map(k=>guide.flags[k]||k);
+  const group=kind=>{const list=c.items.filter(i=>i.kind===kind);
+   return fold('mine.'+kind,kind+' ('+list.length+')',el('div',{className:'grid'},...list.map(i=>el('div',{className:'item'},pic(i.picture),el('span',{textContent:i.name+(i.count>1?'  x'+i.count:'')})))))};
+  return[el('h2',{textContent:c.name+', level '+c.level}),
+   el('div',{className:'card'},row('Runes held',c.runes.toLocaleString()),row('Runes earned all time',c.runesEver.toLocaleString()),...Object.entries(c.stats).map(([k,v])=>row(k[0].toUpperCase()+k.slice(1),v))),
+   ...['Weapons','Armor','Talismans','Items'].map(group),
+   fold('mine.graces','Sites of grace ('+c.graces.length+')',...c.graces.map(g=>line('need',g))),
+   fold('mine.bosses','Big bosses beaten ('+bosses.length+')',...bosses.map(b=>line('need',b)))]},
  Areas(){
   if(!guide)return[el('h2',{textContent:'Locked areas'})];
   return[el('h2',{textContent:'Locked areas'}),el('p',{textContent:'Each area shows what you still need.'}),fromSave(),
@@ -75,7 +102,7 @@ const pages={
   return[el('h2',{textContent:'Gear'}),el('p',{textContent:'Open an item to see what is left to do. Ticks count everywhere.'}),fromSave(),
    ...guide.gear.map(([g,name,needs,how,warning])=>{const got=has('gear.'+g),left=needs.filter(n=>!has(n)).length;
     return fold('gear.'+g,name+(got?'  (got it)':left?'  ('+left+' to do)':'  (go get it)'),
-     ...(warning?[line('warn',warning)]:[]),...needs.map(n=>tick(n,label(n))),line('need',how),tick('gear.'+g,'I got it'))})]},
+     pic(name),...(warning?[line('warn',warning)]:[]),...needs.map(n=>tick(n,label(n))),line('need',how),tick('gear.'+g,'I got it'))})]},
  Quests(){
   if(!guide)return[el('h2',{textContent:'Questlines'})];
   return[el('h2',{textContent:'Questlines'}),el('p',{textContent:'Spoilers inside. Tick steps as you do them.'}),fromSave(),
@@ -104,14 +131,15 @@ const pages={
    el('p',{},el('button',{className:'gold',disabled:busy,textContent:'Back up now',onclick:()=>go('/start')})),
    el('p',{},el('button',{disabled:busy,textContent:'Restore a backup',onclick:()=>go('/restore')})),
    line('need','Restoring replaces what is on your PS5, so back up first if you want to keep your current progress.')]},
- Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v})),
+ Runes:()=>editor('Runes','Set how many runes you are holding. Runes and stats you change are sent together.',c=>num('Runes held',c.runes,0,999999999,{get:()=>draft.runes,set:v=>draft.runes=v}),c=>el('button',{textContent:'Max runes',onclick:()=>{draft.runes=999999999;draw()}})),
  Stats:()=>editor('Stats','1 to 99. Your level follows your stats. Untested in game.',...['vigor','mind','endurance','strength','dexterity','intelligence','faith','arcane'].map(k=>c=>num(k[0].toUpperCase()+k.slice(1),c.stats[k],1,99,{get:()=>draft.stats[k],set:v=>draft.stats[k]=v}))),
  'Add items':()=>[el('h2',{textContent:'Add items'}),soon(),el('div',{className:'card'},el('input',{disabled:true,placeholder:'Search items'}),el('p',{textContent:'Weapons, armor, talismans and more will list here.'}))],
  Map:()=>[el('h2',{textContent:'Map unlock'}),soon(),el('div',{className:'card'},el('p',{textContent:'Reveals the map and turns on safe sites of grace. Boss areas and story-breaking graces stay locked.'}),off('Unlock map'))]
 };
 function draw(){
  nav.replaceChildren(...Object.keys(pages).map(n=>{const b=el('button',{textContent:n,onclick:()=>{tab=n;draw()}});if(n===tab)b.setAttribute('aria-current','page');return b}));
- view.replaceChildren(...pages[tab]());
+ view.replaceChildren(...pages[tab]());paint();loadPics();
+ view.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',loadPics));
  const s={idle:'Not connected',running:'Working',done:'Save pulled',error:'Stopped'}[state.status];if(status_.textContent!==s)status_.textContent=s;
 }
 const nav=document.getElementById('nav'),view=document.getElementById('view'),status_=document.getElementById('status');

@@ -4,6 +4,7 @@
 The order and size of a character slot's fields, and the event flag positions, follow ER-Save-Editor by ClayAmore
 (https://github.com/ClayAmore/ER-Save-Editor, MIT License, Copyright (c) 2024 ClayAmore)."""
 import json
+import re
 import struct
 from pathlib import Path
 
@@ -24,13 +25,41 @@ STATS = ('vigor', 'mind', 'endurance', 'strength', 'dexterity', 'intelligence', 
 MAX_RUNES = 999999999
 COMET_AZUR = 4200
 GRACES = Path(__file__).with_name('er_graces.json')    # [name, byte, bit] for each site of grace
+ITEMS = Path(__file__).with_name('er_items.json')      # names by ID, from ER-Save-Editor's lists
+KINDS = (('w', 'Weapons'), ('a', 'Armor'), ('t', 'Talismans'), ('g', 'Items'))
+
+
+def _items(owned, weapons, armor):
+    """[{'kind', 'name', 'count', 'picture'}] for everything held or stored. picture: the name a wiki page would have."""
+    names = json.loads(ITEMS.read_text('utf-8'))
+    found = {}
+    for handle, count in owned.items():
+        top, level = handle >> 28, 0
+        if handle in weapons:
+            full = weapons[handle]
+            kind, ident, level = 'w', full // 100 * 100, full % 100
+            plain = names['w'].get(str(full // 10000 * 10000))
+        elif handle in armor:
+            kind, ident, plain = 'a', armor[handle] & 0x0FFFFFFF, None
+        elif top in (0xA, 0xB):
+            kind, ident, plain = ('t' if top == 0xA else 'g'), handle & 0x0FFFFFFF, None
+        else:
+            continue
+        name = names[kind].get(str(ident)) or (kind == 'w' and plain)
+        if not name or name in ('Unarmed', 'Head', 'Body', 'Arms', 'Legs'):
+            continue
+        key = (kind, name + (' +%d' % level if level else ''), plain or re.sub(r' \+\d+$', '', name))
+        found[key] = found.get(key, 0) + count
+    order = [k for k, _ in KINDS]
+    return [{'kind': dict(KINDS)[k], 'name': n, 'picture': p, 'count': c}
+            for (k, n, p), c in sorted(found.items(), key=lambda x: (order.index(x[0][0]), x[0][1]))]
 
 
 def _slot(data, start):
     """One character: {'name', 'level', 'done'}, or None for an empty or unrecognised slot."""
     u32 = lambda at: struct.unpack_from('<I', data, at)[0]
     pos = start + 0x20
-    weapons = {}
+    weapons, armor = {}, {}
     for _ in range(0x1400):
         handle, item = u32(pos), u32(pos + 4)
         pos += 8
@@ -38,6 +67,7 @@ def _slot(data, start):
             weapons[handle] = item
             pos += 13
         elif item and item >> 28 == 1:
+            armor[handle] = item
             pos += 8
     player = pos
     level = u32(player + 0x60)
@@ -45,14 +75,14 @@ def _slot(data, start):
     if not name or not 1 <= level <= 713:
         return None
     pos = player + 0x1B0 + 0xD0 + 88 + 116 + 88
-    owned = set()
+    owned = {}
 
     def inventory(at, common, key):
         for first, count in ((at + 4, common), (at + 4 + common * 12 + 4, key)):
             for i in range(count):
                 handle, quantity = struct.unpack_from('<II', data, first + i * 12)
                 if handle and quantity:
-                    owned.add(handle)
+                    owned[handle] = owned.get(handle, 0) + quantity
         return at + 4 + common * 12 + 4 + key * 12 + 8
 
     pos = inventory(pos, 0xA80, 0x180)
@@ -88,7 +118,8 @@ def _slot(data, start):
         done.add('gear.azur')
     graces = [n for n, byte, bit in json.loads(GRACES.read_text('utf-8')) if data[flags + byte] >> bit & 1]
     return {'name': name, 'level': level, 'done': sorted(done), 'graces': graces, 'runes': u32(player + 0x64),
-            'stats': dict(zip(STATS, struct.unpack_from('<8I', data, player + 0x34))), 'at': player}
+            'stats': dict(zip(STATS, struct.unpack_from('<8I', data, player + 0x34))), 'at': player,
+            'runesEver': u32(player + 0x68), 'items': _items(owned, weapons, armor)}
 
 
 def characters(data):
