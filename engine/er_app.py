@@ -2,6 +2,7 @@
 """The app screen: a page served to this computer only, driving er_pull.run."""
 import json
 import os
+import runpy
 import secrets
 import sys
 import threading
@@ -9,6 +10,29 @@ import webbrowser
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+UPDATE = Path(os.environ.get('SAVEGARAGE_DATA') or Path.home() / '.erdtreegarage').resolve() / 'update'
+
+
+def _version(folder):
+    try:
+        return int(json.loads((folder / 'er_version.json').read_text('utf-8'))['version'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
+# Updates are kept beside the saves, because macOS does not let an app rewrite itself. A newer one runs instead.
+if __name__ == '__main__' and HERE != UPDATE and _version(UPDATE) > _version(HERE):
+    sys.path.insert(0, str(UPDATE))
+    try:
+        runpy.run_path(str(UPDATE / 'er_app.py'), run_name='__main__')
+        sys.exit()
+    except Exception as e:                      # a broken update: start the copy inside the app
+        print('update did not start: %r' % e, flush=True)
+        sys.path.remove(str(UPDATE))
+        for name in [m for m in sys.modules if m.startswith('er_')]:
+            del sys.modules[name]
 
 import er_guide
 import er_pull

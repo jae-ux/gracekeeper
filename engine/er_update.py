@@ -28,12 +28,18 @@ def installed(here):
         return 0
 
 
-def update(here=HERE, base=BASE, get=fetch):
+def data_folder():
+    return Path(os.environ.get('SAVEGARAGE_DATA') or Path.home() / '.erdtreegarage')
+
+
+def update(here=None, base=BASE, get=fetch):
     """Install a newer version if there is one. Returns the sentence to show. Nothing changes unless every file checks out."""
+    running = installed(HERE) if here is None else 0
+    here = here or data_folder() / 'update'
     try:
         latest = json.loads(get(base + 'version.json'))
         version, files = int(latest['version']), dict(latest['files'])
-        if version <= installed(here):
+        if version <= max(running, installed(here)):
             return 'You have the latest version.'
         if not files or not all(NAME.fullmatch(n) for n in files):
             raise ValueError('unexpected file name')
@@ -45,11 +51,12 @@ def update(here=HERE, base=BASE, get=fetch):
     except (OSError, ValueError, KeyError, TypeError):
         return 'Could not check for updates. Nothing changed.'
     try:
+        here.mkdir(parents=True, exist_ok=True)
         for name, data in new.items():
             (here / (name + '.new')).write_bytes(data)
         for name in new:
             os.replace(here / (name + '.new'), here / name)
         (here / 'er_version.json').write_text(json.dumps({'version': version}), 'utf-8')
     except OSError:
-        return 'Could not write the update into the app. Move the app to your Downloads folder and try again.'
+        return 'Could not save the update on this Mac. Nothing changed.'
     return 'Updated. Quit the app and open it again.'
